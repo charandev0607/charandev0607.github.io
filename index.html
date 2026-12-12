@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charan Dev S | Game Developer</title>
+<meta name="description" content="Charan Dev S, Unreal Engine 5 game developer (C++ & Blueprints). Portfolio of games and projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#141821; --panel2:#1b2130; --line:#262d3d;
+    --text:#e8ecf3; --muted:#9aa4b8; --accent:#3fd0ff; --accent2:#ff5d9e; --bp:#7dd3a0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  img{display:block}
+  .wrap{max-width:1150px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:Rajdhani,sans-serif;letter-spacing:.4px;line-height:1.15}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(11,13,18,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+  .logo{font-family:Rajdhani;font-weight:700;font-size:1.4rem}
+  .logo span{color:var(--accent)}
+  nav ul{display:flex;gap:28px;list-style:none;font-size:.95rem;color:var(--muted)}
+  nav ul a:hover{color:var(--accent)}
+
+  /* Hero */
+  .hero{position:relative;padding:120px 0 90px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:url(images/vn_night.jpg) center/cover;opacity:.22;filter:saturate(1.2)}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 25%,rgba(11,13,18,.6) 70%,rgba(11,13,18,.3)),linear-gradient(0deg,var(--bg),transparent 40%)}
+  .hero .wrap{position:relative;z-index:1}
+  .tag{display:inline-block;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(63,208,255,.4);padding:4px 12px;border-radius:20px;margin-bottom:20px}
+  .hero h1{font-size:clamp(2.6rem,6vw,4.4rem)}
+  .hero h1 span{color:var(--accent)}
+  .hero p{max-width:620px;color:#b8c1d4;font-size:1.1rem;margin:18px 0 32px}
+  .btn{display:inline-block;padding:12px 24px;border-radius:6px;font-weight:600;margin:0 10px 10px 0;transition:.2s;font-size:.95rem}
+  .btn.primary{background:var(--accent);color:#04131a}
+  .btn.primary:hover{box-shadow:0 0 24px rgba(63,208,255,.5)}
+  .btn.ghost{border:1px solid var(--line);background:rgba(20,24,33,.6)}
+  .btn.ghost:hover{border-color:var(--accent)}
+  .stats{display:flex;gap:48px;margin-top:48px;flex-wrap:wrap}
+  .stats b{display:block;font-family:Rajdhani;font-size:2rem}
+  .stats span{color:var(--muted);font-size:.9rem}
+
+  /* Sections */
+  section{padding:80px 0}
+  .sec-head{margin-bottom:36px}
+  .sec-head h2{font-size:2.3rem}
+  .sec-head p{color:var(--muted)}
+
+  /* Spotlight */
+  .spotlight{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:34px}
+  .spot-top{display:grid;grid-template-columns:1.35fr 1fr;gap:0}
+  .spot-main img{width:100%;height:100%;object-fit:cover;min-height:340px}
+  .spot-info{padding:30px}
+  .label{color:var(--accent2);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+  .spot-info h3{font-size:2.1rem;margin:4px 0 8px}
+  .spot-info p{color:var(--muted);font-size:.95rem}
+  .spot-info ul{color:#c3cbe0;margin:14px 0 0 18px;font-size:.92rem}
+  .spot-info li{margin-bottom:4px}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-top:1px solid var(--line)}
+  .gallery figure{position:relative}
+  .gallery img{width:100%;aspect-ratio:16/9;object-fit:cover}
+  .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:.8rem;color:#dfe6f3;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent)}
+
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:26px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.25s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .thumb{aspect-ratio:16/9;background:linear-gradient(135deg,var(--panel2),#0f1219);position:relative;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .badge{position:absolute;top:12px;left:12px;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:4px;background:rgba(0,0,0,.7);color:var(--accent)}
+  .badge.bp{color:var(--bp)}
+  .card-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .card h3{font-size:1.5rem;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:.93rem;flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  .chips span{font-size:.74rem;padding:3px 9px;border-radius:4px;background:var(--panel2);color:#c3cbe0}
+  .links{display:flex;gap:18px;font-size:.88rem;font-weight:600}
+  .links a{color:var(--accent)}
+  .links a:hover{text-decoration:underline}
+
+  /* Other projects */
+  .other{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:22px}
+  .row{display:flex;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;align-items:center}
+  .row .thumb{width:150px;flex-shrink:0;border-radius:6px}
+  .row .ph{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 70%,#3a1010,#0a0a0a 70%);font-family:Rajdhani;font-weight:700;color:#c94a4a;font-size:1rem;letter-spacing:1px;text-align:center}
+  .row h3{font-size:1.3rem}
+  .row p{color:var(--muted);font-size:.88rem}
+  .row .chips{margin:8px 0 0}
+  .unity{margin-top:26px;color:var(--muted);font-size:.93rem;background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:16px 20px}
+  .unity b{color:var(--text)}
+
+  /* Skills */
+  .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+  .skill{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+  .skill h3{font-size:1.2rem;color:var(--accent);margin-bottom:8px}
+  .skill p{color:var(--muted);font-size:.9rem}
+
+  /* About */
+  .about{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:start}
+  .about p{color:var(--muted);margin-bottom:12px}
+  .edu{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+  .edu h3{font-size:1.2rem;color:var(--accent);margin-bottom:10px}
+  .edu div{margin-bottom:12px}
+  .edu b{display:block}
+  .edu span{color:var(--muted);font-size:.88rem}
+
+  /* Contact */
+  .contact{text-align:center;background:linear-gradient(180deg,transparent,rgba(63,208,255,.06))}
+  .contact p{color:var(--muted);margin:10px 0 28px}
+  footer{text-align:center;color:#5d6780;font-size:.85rem;padding:28px 0;border-top:1px solid var(--line)}
+
+  @media(max-width:860px){
+    nav ul{display:none}
+    .spot-top,.about{grid-template-columns:1fr}
+    .spot-main img{min-height:0}
+    .gallery{grid-template-columns:1fr}
+    .other{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo">CHARAN DEV <span>S</span></a>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#other">Other Work</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="tag">Unreal Engine 5 · C++ · Blueprints</div>
+    <h1>Hi, I'm <span>Charan Dev S</span><br>Game Developer</h1>
+    <p>Computer Science student at PSG College of Technology. I build games in Unreal Engine 5 with C++ and Blueprints: shooters, puzzle dungeons, a mobile horror game, and a playable 3D recreation of my hometown, Virudhunagar.</p>
+    <a href="#projects" class="btn primary">View Projects</a>
+    <a href="RESUME.pdf" target="_blank" class="btn ghost">Resume</a>
+    <a href="https://github.com/charandev0607" target="_blank" rel="noopener" class="btn ghost">GitHub</a>
+    <a href="https://charan-dev0607.itch.io/" target="_blank" rel="noopener" class="btn ghost">itch.io</a>
+    <div class="stats">
+      <div><b>8</b><span>Featured projects</span></div>
+      <div><b>UE 5.5 – 5.7</b><span>Engine versions</span></div>
+      <div><b>C++ · C# · BP</b><span>Gameplay programming</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Main Projects</h2>
+      <p>Built in Unreal Engine 5.</p>
+    </div>
+
+    <!-- Spotlight: Virudhunagar 2089 -->
+    <article class="spotlight">
+      <div class="spot-top">
+        <div class="spot-main"><img src="images/vn_night.jpg" alt="Virudhunagar 2089: player at the temple junction at night" loading="lazy"></div>
+        <div class="spot-info">
+          <div class="label">Spotlight · C++ · UE 5.7</div>
+          <h3>Virudhunagar 2089</h3>
+          <p>A sci-fi action RPG set in a 3D recreation of the real town of Virudhunagar, Tamil Nadu. The town's roads, railway, buildings, landmarks and terrain were generated from OpenStreetMap and satellite elevation data (Copernicus DEM / SRTM).</p>
+          <ul>
+            <li>Playable vertical slice: the full mission "Static on the Line"</li>
+            <li>Branching dialogue, shop, inventory, XP, levelling and augments</li>
+            <li>Drivable vehicle with crash damage, a minimap and an objective HUD</li>
+            <li>Enemy AI encounters on a runtime navmesh, pistol and melee combat</li>
+            <li>Save/load, checkpoints, respawn and a day/night switch</li>
+          </ul>
+          <div class="chips"><span>C++</span><span>World Building</span><span>GIS Data</span><span>AI</span><span>UI/HUD</span><span>Open World</span></div>
+        </div>
+      </div>
+      <div class="gallery">
+        <figure><img src="images/vn_town.jpg" alt="Whole-town view generated from map data" loading="lazy"><figcaption>Whole town built from OpenStreetMap + elevation data</figcaption></figure>
+        <figure><img src="images/vn_dialogue.jpg" alt="Dialogue with an NPC" loading="lazy"><figcaption>Branching dialogue with mission NPCs</figcaption></figure>
+        <figure><img src="images/vn_vehicle.jpg" alt="Vehicle with HUD and minimap" loading="lazy"><figcaption>Driving, minimap and objective HUD</figcaption></figure>
+      </div>
+    </article>
+
+    <div class="grid">
+      <!-- ShooterSam -->
+      <article class="card">
+        <div class="thumb"><img src="images/shootersam.jpg" alt="Shooter Sam" loading="lazy"><span class="badge">C++ · UE 5.6</span></div>
+        <div class="card-body">
+          <h3>Shooter Sam</h3>
+          <p>Third-person action shooter with a custom C++ character, gun and health/combat system. Enemy AI uses custom Behavior Tree services and tasks to track the player, detect line of sight and shoot.</p>
+          <div class="chips"><span>C++</span><span>Behavior Trees</span><span>Enemy AI</span><span>HUD</span></div>
+          <div class="links"><a href="https://github.com/charandev0607/ShooterSam" target="_blank" rel="noopener">GitHub →</a></div>
+        </div>
+      </article>
+
+      <!-- DungeonEscape -->
+      <article class="card">
+        <div class="thumb"><img src="images/dungeonescape.jpg" alt="Dungeon Escape" loading="lazy"><span class="badge">C++ · UE 5.6</span></div>
+        <div class="card-body">
+          <h3>Dungeon Escape</h3>
+          <p>First-person puzzle game in a medieval dungeon. I wrote reusable C++ components for triggers, moving walls and doors, locks and collectable keys to build the escape puzzles.</p>
+          <div class="chips"><span>C++</span><span>Components</span><span>Puzzle</span><span>Level Design</span></div>
+          <div class="links"><a href="https://github.com/charandev0607/DungeonEscape" target="_blank" rel="noopener">GitHub →</a></div>
+        </div>
+      </article>
+
+      <!-- Mars Marine -->
+      <article class="card">
+        <div class="thumb"><img src="images/marsmarine.jpg" alt="Mars Marine" loading="lazy"><span class="badge bp">Blueprint · UE 5.7</span></div>
+        <div class="card-body">
+          <h3>Mars Marine</h3>
+          <p>Sci-fi shooter on the surface of Mars. Fight waves of aliens using Enhanced Input controls, sprint, health pickups, mission areas, Niagara effects and a HUD with character portraits.</p>
+          <div class="chips"><span>Blueprints</span><span>Enhanced Input</span><span>AI Enemies</span><span>Niagara</span></div>
+        </div>
+      </article>
+
+      <!-- Crystal Cavern -->
+      <article class="card">
+        <div class="thumb"><img src="images/crystalcavern.jpg" alt="Crystal Cavern" loading="lazy"><span class="badge bp">Blueprint · UE 5.7</span></div>
+        <div class="card-body">
+          <h3>Crystal Cavern</h3>
+          <p>Collectible platformer where you pilot a drill tank through a cavern. Collect crystals, dodge cannon fire, and reach the exit. Has checkpoints, restart and win triggers, and a Blueprint-driven HUD.</p>
+          <div class="chips"><span>Blueprints</span><span>Platformer</span><span>Collectibles</span><span>HUD</span></div>
+        </div>
+      </article>
+
+      <!-- Star Wars -->
+      <article class="card">
+        <div class="thumb"><img src="images/starwars.jpg" alt="Star Wars fan project" loading="lazy"><span class="badge bp">Blueprint · UE 5.7</span></div>
+        <div class="card-body">
+          <h3>Star Wars Fan Project</h3>
+          <p>Non-commercial first-person fan project with a spaceship hangar level, stormtroopers, blasters, a TIE fighter and a Lambda shuttle. A study in sci-fi environment art, lighting and FPS gameplay.</p>
+          <div class="chips"><span>Blueprints</span><span>FPS</span><span>Environment</span><span>Lighting</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- OTHER PROJECTS -->
+<section id="other" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Other Projects</h2>
+    </div>
+    <div class="other">
+      <article class="row">
+        <div class="thumb ph">DON'T<br>LOOK BACK</div>
+        <div>
+          <h3>Don't Look Back</h3>
+          <p>Mobile horror game for Android, written in C++. A stalker AI hunts you through a house, and story and storm "director" systems control the pacing. Touch controls and packaged Play Store builds.</p>
+          <div class="chips"><span>C++</span><span>Android</span><span>Horror</span><span>AI</span></div>
+        </div>
+      </article>
+      <article class="row">
+        <div class="thumb"><img src="images/marblerun.jpg" alt="Marble Run" loading="lazy"></div>
+        <div>
+          <h3>Marble Run</h3>
+          <p>Physics-based rolling ball platformer. Guide the marble through a neon maze of pegs and obstacles to the goal.</p>
+          <div class="chips"><span>Blueprints</span><span>Physics</span><span>UE 5.5</span></div>
+        </div>
+      </article>
+    </div>
+    <div class="unity"><b>Also in Unity 6 (C#):</b> Obstacle Dodge (procedurally spawned obstacles) · Rocket Boost (physics landing with fuel and level progression) · Galaxy Strike (wave-based space shooter with scoring and UI).</div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head"><h2>Skills</h2></div>
+    <div class="skills">
+      <div class="skill"><h3>Game Engines</h3><p>Unreal Engine 5 (C++ &amp; Blueprints), Unity 6. Level design, lighting, materials, Niagara, packaging for PC and Android.</p></div>
+      <div class="skill"><h3>Gameplay Systems</h3><p>Enhanced Input, Game AI (Behavior Trees, StateTree, EQS), Animation Blueprints, physics &amp; collision, UI/HUD.</p></div>
+      <div class="skill"><h3>Languages</h3><p>C++, C#, C, Python, Java, SQL, MATLAB.</p></div>
+      <div class="skill"><h3>Tools</h3><p>Visual Studio, VS Code, Git &amp; GitHub, FFmpeg, CapCut (video editing).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head"><h2>About Me</h2></div>
+    <div class="about">
+      <div>
+        <p>I'm a B.E. Computer Science &amp; Engineering student at PSG College of Technology, Coimbatore, and I'm passionate about building games. Most of my work is in Unreal Engine 5, writing gameplay in C++ and prototyping quickly with Blueprints.</p>
+        <p>My biggest project, <b style="color:var(--text)">Virudhunagar 2089</b>, combines real geographic data with game design to turn my hometown into a playable world.</p>
+        <p>Outside of coding, I'm the lead video editor for the CSE Association's event <i>Infinitum</i>. I handle the editing, colour correction and audio for its social media content.</p>
+      </div>
+      <div class="edu">
+        <h3>Education</h3>
+        <div><b>B.E. Computer Science &amp; Engineering</b><span>PSG College of Technology · CGPA 7.29 · 2028 (expected)</span></div>
+        <div><b>Class XII</b><span>Suguna PIP School · 88.4% · 2024</span></div>
+        <div><b>Class X</b><span>Suguna PIP School · 88.6% · 2022</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <div class="wrap">
+    <h2 style="font-size:2.3rem">Let's Work Together</h2>
+    <p>Open to game development internships, roles and collaborations.</p>
+    <a href="mailto:charandevsubramanian@gmail.com" class="btn primary">Email Me</a>
+    <a href="https://www.linkedin.com/in/charandevs" target="_blank" rel="noopener" class="btn ghost">LinkedIn</a>
+    <a href="https://github.com/charandev0607" target="_blank" rel="noopener" class="btn ghost">GitHub</a>
+    <a href="https://charan-dev0607.itch.io/" target="_blank" rel="noopener" class="btn ghost">itch.io</a>
+    <a href="RESUME.pdf" target="_blank" class="btn ghost">Resume (PDF)</a>
+  </div>
+</section>
+
+<footer>© 2026 Charan Dev S</footer>
+
+</body>
+</html>
