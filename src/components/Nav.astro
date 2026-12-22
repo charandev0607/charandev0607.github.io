@@ -1,0 +1,258 @@
+---
+import { navLinks, site } from '../data/site';
+
+// On the home page, anchors are in-page; elsewhere (e.g. 404) they point home.
+const isHome = Astro.url.pathname === '/';
+const hrefFor = (hash: string) => (isHome ? hash : `/${hash}`);
+---
+
+<header class="nav" data-nav>
+  <div class="wrap nav__bar">
+    <a href={isHome ? '#top' : '/'} class="nav__logo" aria-label={`${site.name}, home`}>
+      <span class="nav__mark" aria-hidden="true"></span>
+      <span>Charan Dev <span class="nav__logo-s">S</span></span>
+    </a>
+
+    <button
+      class="nav__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="nav-menu"
+      data-nav-toggle
+    >
+      <span class="visually-hidden">Menu</span>
+      <span class="nav__burger" aria-hidden="true"></span>
+    </button>
+
+    <nav id="nav-menu" class="nav__menu" aria-label="Primary">
+      <ol class="nav__list" role="list">
+        {
+          navLinks.map((link, i) => (
+            <li>
+              <a href={hrefFor(link.href)} class="nav__link">
+                <span class="nav__index hud" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+
+  if (root && toggle) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      root.classList.toggle('is-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    root.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Close the drawer if the viewport grows past the breakpoint.
+    window.matchMedia('(min-width: 52em)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(7 8 10 / 0.72);
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .nav__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--nav-h);
+  }
+
+  .nav__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .nav__logo-s {
+    color: var(--c-amber);
+  }
+
+  .nav__mark {
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--c-amber);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0.75rem var(--c-amber);
+  }
+
+  .nav__list {
+    display: flex;
+    gap: var(--s-6);
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    padding-block: var(--s-2);
+    font-size: var(--t-sm);
+    color: var(--c-ash);
+    transition: color var(--d-fast) ease;
+  }
+
+  .nav__link:hover {
+    color: var(--c-bone);
+  }
+
+  .nav__link:hover .nav__index {
+    color: var(--c-amber);
+  }
+
+  .nav__index {
+    font-size: 0.625rem;
+    color: var(--c-smoke);
+    transition: color var(--d-fast) ease;
+  }
+
+  .nav__toggle {
+    display: none;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 51.99em) {
+    /* Without JS, links simply wrap under the logo. */
+    :global(.no-js) .nav__bar {
+      height: auto;
+      flex-wrap: wrap;
+      padding-block: var(--s-3);
+      gap: var(--s-2);
+    }
+
+    :global(.no-js) .nav__list {
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-5);
+    }
+
+    :global(.js) .nav__toggle {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-right: calc(-1 * var(--s-2));
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .nav__burger,
+    .nav__burger::before,
+    .nav__burger::after {
+      display: block;
+      width: 1.375rem;
+      height: 1.5px;
+      background: var(--c-bone);
+      transition:
+        transform var(--d-base) var(--ease-out),
+        opacity var(--d-fast) ease;
+    }
+
+    .nav__burger {
+      position: relative;
+    }
+
+    .nav__burger::before,
+    .nav__burger::after {
+      content: '';
+      position: absolute;
+      left: 0;
+    }
+
+    .nav__burger::before {
+      transform: translateY(-6px);
+    }
+
+    .nav__burger::after {
+      transform: translateY(6px);
+    }
+
+    .is-open .nav__burger {
+      background: transparent;
+    }
+
+    .is-open .nav__burger::before {
+      transform: rotate(45deg);
+    }
+
+    .is-open .nav__burger::after {
+      transform: rotate(-45deg);
+    }
+
+    :global(.js) .nav__menu {
+      position: fixed;
+      inset: var(--nav-h) 0 0;
+      height: calc(100dvh - var(--nav-h));
+      padding: var(--s-7) var(--gutter);
+      background: var(--c-void);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-0.5rem);
+      transition:
+        opacity var(--d-base) var(--ease-out),
+        transform var(--d-base) var(--ease-out),
+        visibility 0s linear var(--d-base);
+    }
+
+    :global(.js) .is-open .nav__menu {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    :global(.js) .nav__list {
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+
+    :global(.js) .nav__link {
+      font-family: var(--f-display);
+      font-size: var(--t-xl);
+      color: var(--c-bone);
+      gap: var(--s-4);
+    }
+
+    :global(.js) .nav__index {
+      font-size: var(--t-xs);
+    }
+  }
+</style>

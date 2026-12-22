@@ -1,0 +1,62 @@
+---
+import { skills } from '../data/site';
+---
+
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="hud chapter">03 / Loadout</p>
+      <h2 id="skills-title">Skills</h2>
+    </header>
+
+    <ul class="skills" role="list">
+      {
+        skills.map((s, i) => (
+          <li class="skill">
+            <span class="hud skill__slot" aria-hidden="true">
+              Slot {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1px;
+    background: var(--c-line);
+    border: 1px solid var(--c-line);
+  }
+
+  .skill {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    padding: var(--s-6) var(--s-5);
+    background: var(--c-void);
+    transition: background-color var(--d-base) ease;
+  }
+
+  .skill:hover {
+    background: var(--c-char-1);
+  }
+
+  .skill__slot {
+    color: var(--c-smoke);
+  }
+
+  .skill h3 {
+    font-size: var(--t-lg);
+  }
+
+  .skill p {
+    font-size: var(--t-sm);
+    color: var(--c-ash);
+  }
+</style>

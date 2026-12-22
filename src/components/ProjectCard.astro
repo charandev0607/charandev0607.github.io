@@ -1,0 +1,163 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<article class="card" data-engine={project.engine} aria-labelledby={`${project.slug}-title`}>
+  <div class="card__thumb">
+    {
+      project.image && (
+        <>
+          {/* Legacy captures are 192×192: show them near native size over a
+              blurred, graded copy instead of upscaling to fill 16:9. */}
+          <img class="card__blur" src={project.image.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <img
+            class="card__img"
+            src={project.image.src}
+            alt={project.image.alt}
+            width="192"
+            height="192"
+            loading="lazy"
+            decoding="async"
+          />
+        </>
+      )
+    }
+    <span class="card__badge hud">{project.badge}</span>
+  </div>
+
+  <div class="card__body">
+    <h3 id={`${project.slug}-title`}>{project.title}</h3>
+    <p>{project.summary}</p>
+    <ul class="chips" role="list">
+      {project.tags.map((t) => <li>{t}</li>)}
+    </ul>
+    {
+      project.github && (
+        <a class="card__link" href={project.github} target="_blank" rel="noopener">
+          GitHub <span aria-hidden="true">→</span>
+          <span class="visually-hidden">: {project.title} (opens in new tab)</span>
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .card {
+    --engine: var(--c-engine-cpp);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--c-char-1);
+    border: 1px solid var(--c-line);
+    transition:
+      border-color var(--d-base) ease,
+      transform var(--d-base) var(--ease-out);
+  }
+
+  .card[data-engine='blueprint'] {
+    --engine: var(--c-engine-blueprint);
+  }
+
+  .card[data-engine='unity'] {
+    --engine: var(--c-engine-unity);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: -1px -1px auto;
+    height: 2px;
+    background: var(--engine);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-slow) var(--ease-out);
+  }
+
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--c-line-strong);
+    transform: translateY(-4px);
+  }
+
+  .card:hover::before,
+  .card:focus-within::before {
+    transform: scaleX(1);
+  }
+
+  .card__thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--c-ink);
+  }
+
+  .card__blur {
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    filter: blur(22px) saturate(0.8) brightness(0.45);
+  }
+
+  .card__img {
+    position: relative;
+    width: auto;
+    height: 86%;
+    max-height: 192px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.55);
+  }
+
+  .card__badge {
+    position: absolute;
+    top: var(--s-3);
+    left: var(--s-3);
+    padding: 0.2rem 0.5rem;
+    background: rgb(7 8 10 / 0.8);
+    color: var(--engine);
+    font-size: 0.625rem;
+  }
+
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    flex: 1;
+    padding: var(--s-5);
+  }
+
+  .card__body h3 {
+    font-size: var(--t-lg);
+  }
+
+  .card__body p {
+    flex: 1;
+    font-size: var(--t-sm);
+    color: var(--c-ash);
+  }
+
+  .card__link {
+    align-self: start;
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--engine);
+    padding-block: var(--s-2);
+  }
+
+  .card__link:hover {
+    color: var(--c-bone);
+  }
+</style>

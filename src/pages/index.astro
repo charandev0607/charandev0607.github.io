@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Spotlight from '../components/Spotlight.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import OtherProjects from '../components/OtherProjects.astro';
+import Skills from '../components/Skills.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import { spotlight, mainProjects } from '../data/projects';
+---
+
+<Base>
+  <Hero />
+
+  <section id="projects" class="section" aria-labelledby="projects-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="hud chapter">01 / Main quests</p>
+        <h2 id="projects-title">Main Projects</h2>
+        <p>Built in Unreal Engine 5.</p>
+      </header>
+
+      <Spotlight project={spotlight} />
+
+      <div class="grid">
+        {mainProjects.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <OtherProjects />
+  <Skills />
+  <About />
+  <Contact />
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--s-5);
+  }
+</style>

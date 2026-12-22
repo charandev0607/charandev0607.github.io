@@ -1,0 +1,31 @@
+---
+import { site } from '../data/site';
+const year = 2026;
+---
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p>© {year} {site.name}</p>
+    <p class="hud" aria-hidden="true">Built with Astro // End of transmission</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--c-line);
+    padding-block: var(--s-6);
+    color: var(--c-smoke);
+    font-size: var(--t-sm);
+  }
+
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+
+  .footer .hud {
+    color: var(--c-smoke);
+  }
+</style>
