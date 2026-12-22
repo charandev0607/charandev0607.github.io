@@ -15,12 +15,16 @@ features:
   - Story and storm "director" systems that control the pacing
   - Touch controls
   - Packaged Play Store builds
+cover:
+  src: ../../assets/projects/dont-look-back/itch-screenshot.jpg
+  alt: "Don't Look Back: title screen showing a dark house at night beside the main menu"
+  caption: Title screen, from the game's itch.io page
+  kind: ui
 placeholder: "DON'T\nLOOK BACK"
 links:
   itch: https://charan-dev0607.itch.io/dont-look-back
 related: [sword-combat, virudhunagar-2089, shooter-sam]
 mediaWanted:
-  - Any screenshot (no image exists yet; a text placeholder is shown)
   - Engine version to confirm for the badge
 ---
 

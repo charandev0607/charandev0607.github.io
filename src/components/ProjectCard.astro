@@ -14,7 +14,7 @@ const cover = d.cover;
 const lowRes = cover ? isLowRes(srcOf(cover)) : false;
 ---
 
-<article class="card" data-stack={d.stack} aria-labelledby={`${project.id}-title`}>
+<article class="card reveal" data-stack={d.stack} aria-labelledby={`${project.id}-title`}>
   <div class:list={['card__thumb', { 'card__thumb--lowres': lowRes }]}>
     {
       cover &&

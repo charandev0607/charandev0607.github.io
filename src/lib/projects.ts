@@ -85,3 +85,9 @@ type MediaEntry = { src?: ImageMetadata; legacySrc?: string };
 export function srcOf(m: MediaEntry): MediaSrc {
   return (m.src ?? m.legacySrc) as MediaSrc;
 }
+
+/** "Sword Combat — Unreal Engine 5.7" → ["Sword Combat", "Unreal Engine 5.7"] for two-line display. */
+export function splitTitle(title: string): [string, string | undefined] {
+  const [main, ...rest] = title.split(' — ');
+  return [main, rest.length ? rest.join(' — ') : undefined];
+}

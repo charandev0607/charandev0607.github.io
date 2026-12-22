@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import PendingMedia from '../../components/PendingMedia.astro';
 import { site } from '../../data/site';
 import {
   getPagedProjects,
@@ -13,6 +14,7 @@ import {
   pickRelated,
   projectUrl,
   STACK_LABEL,
+  splitTitle,
   srcOf,
   STATUS_LABEL,
   type Project,
@@ -31,6 +33,7 @@ interface Props {
 const { project, paged } = Astro.props;
 const d = project.data;
 const { Content } = await render(project);
+const [titleMain, titleSub] = splitTitle(d.title);
 const related = pickRelated(project, paged);
 const { prev, next } = neighbours(project, paged);
 
@@ -89,9 +92,10 @@ const jsonLd = {
 const sections = [
   { id: 'overview', label: 'Overview', show: true },
   { id: 'features', label: 'Features', show: d.features.length > 0 },
+  { id: 'process', label: "How it's built", show: d.process.length > 0 },
   { id: 'implementation', label: 'Implementation', show: d.implementation.length > 0 },
   { id: 'challenges', label: 'Challenges', show: d.challenges.length > 0 },
-  { id: 'media', label: 'Media', show: d.gallery.length > 0 || d.videos.length > 0 },
+  { id: 'media', label: 'Media', show: d.gallery.length > 0 || d.videos.length > 0 || d.pendingMedia.length > 0 },
   { id: 'notes', label: 'Notes', show: d.knownLimitations.length + d.lessons.length + d.credits.length > 0 },
 ].filter((s) => s.show);
 ---
@@ -110,7 +114,7 @@ const sections = [
     <header class:list={['cs-hero', { 'cs-hero--lowres': lowRes, 'cs-hero--none': !cover }]}>
       {
         cover && (
-          <div class="cs-hero__media" aria-hidden={lowRes ? 'true' : undefined}>
+          <div class:list={["cs-hero__media", { letterbox: !lowRes }]} aria-hidden={lowRes ? "true" : undefined}>
             {lowRes ? (
               <img class="cs-hero__blur" src={srcOf(cover) as string} alt="" loading="eager" decoding="async" />
             ) : (
@@ -123,6 +127,7 @@ const sections = [
                 class:list={['cs-hero__img', { 'cs-hero__img--dev': cover.kind === 'dev-capture' }]}
               />
             )}
+            <span class="cs-hero__shade" />
           </div>
         )
       }
@@ -139,8 +144,18 @@ const sections = [
         <div class="cs-hero__grid">
           <div class="cs-hero__text">
             <p class="hud cs-badge">{d.badge}</p>
-            <h1 id="cs-title">{d.title}</h1>
-            {d.workingTitle && <p class="hud cs-wt">Working title</p>}
+            <h1 id="cs-title">
+              {titleMain}
+              {titleSub && <span class="cs-title-sub"><span class="visually-hidden"> — </span>{titleSub}</span>}
+            </h1>
+            {
+              (d.workingTitle || d.aiAssisted) && (
+                <p class="cs-tags">
+                  {d.workingTitle && <span class="pill">Working title</span>}
+                  {d.aiAssisted && <span class="pill pill--ai">AI-assisted · Claude Code</span>}
+                </p>
+              )
+            }
             <p class="cs-summary">{d.summary}</p>
             {
               (d.status || d.statusNote) && (
@@ -247,6 +262,25 @@ const sections = [
         }
 
         {
+          d.process.length > 0 && (
+            <section id="process" class="cs-sec cs-process" aria-labelledby="process-h">
+              <h2 id="process-h" class="cs-h">How it's built</h2>
+              <div class="cs-process__grid">
+                {d.process.map((s, i) => (
+                  <div class="cs-process__step">
+                    <p class="hud hud--amber" aria-hidden="true">
+                      Step {String(i + 1).padStart(2, '0')}
+                    </p>
+                    <h3>{s.title}</h3>
+                    <p>{s.body}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
           d.implementation.length > 0 && (
             <section id="implementation" class="cs-sec" aria-labelledby="impl-h">
               <h2 id="impl-h" class="cs-h">Implementation</h2>
@@ -284,10 +318,17 @@ const sections = [
     </div>
 
     {
-      (d.gallery.length > 0 || d.videos.length > 0) && (
+      (d.gallery.length > 0 || d.videos.length > 0 || d.pendingMedia.length > 0) && (
         <section id="media" class="cs-media" aria-labelledby="media-h">
           <div class="wrap">
             <h2 id="media-h" class="cs-h">Media</h2>
+            {d.pendingMedia.length > 0 && (
+              <div class="cs-pending">
+                {d.pendingMedia.map((m) => (
+                  <PendingMedia label={m.label} spec={m.spec} kind={m.kind} />
+                ))}
+              </div>
+            )}
             {d.videos.map((v) => (
               <figure class="cs-video">
                 {v.provider === 'file' ? (
@@ -435,6 +476,7 @@ const sections = [
     position: absolute;
     inset: 0;
     z-index: -1;
+    --bar: 4.5%;
   }
 
   .cs-hero__media :global(picture),
@@ -445,7 +487,8 @@ const sections = [
 
   .cs-hero__media :global(.cs-hero__img) {
     object-fit: cover;
-    opacity: 0.55;
+    opacity: 0.75;
+    filter: saturate(0.85);
   }
 
   .cs-hero__media :global(.cs-hero__img--dev) {
@@ -461,12 +504,12 @@ const sections = [
     filter: blur(40px) saturate(0.7) brightness(0.35);
   }
 
-  .cs-hero__media::after {
-    content: '';
+  .cs-hero__shade {
+    z-index: 1;
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, var(--c-void) 5%, rgb(7 8 10 / 0.7) 50%, rgb(7 8 10 / 0.25)),
+      linear-gradient(90deg, var(--c-void) 5%, rgb(7 8 10 / 0.8) 42%, rgb(7 8 10 / 0.15)),
       linear-gradient(0deg, var(--c-void) 0%, transparent 55%);
   }
 
@@ -520,8 +563,51 @@ const sections = [
     font-variation-settings: 'opsz' 144;
   }
 
-  .cs-wt {
-    color: var(--c-smoke);
+  .cs-title-sub {
+    display: block;
+    margin-top: var(--s-3);
+    font-size: 0.42em;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--c-ash);
+  }
+
+  .cs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  /* ---------- Process ---------- */
+  .cs-process__grid {
+    display: grid;
+    gap: var(--s-5);
+    counter-reset: step;
+  }
+
+  .cs-process__step {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5) var(--s-5) var(--s-5) var(--s-6);
+    border-left: 1px solid rgb(232 145 58 / 0.45);
+    background: linear-gradient(90deg, rgb(232 145 58 / 0.05), transparent 60%);
+  }
+
+  .cs-process__step h3 {
+    font-size: var(--t-lg);
+  }
+
+  .cs-process__step p:last-child {
+    max-width: var(--w-prose);
+    font-size: var(--t-sm);
+    color: var(--c-ash);
+  }
+
+  .cs-pending {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: var(--s-5);
+    margin-bottom: var(--s-6);
   }
 
   .cs-summary {

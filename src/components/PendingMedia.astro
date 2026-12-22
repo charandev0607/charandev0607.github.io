@@ -1,0 +1,103 @@
+---
+/**
+ * A clearly identified empty media slot. It shows what capture is planned,
+ * so a visitor never mistakes it for real footage.
+ */
+interface Props {
+  label: string;
+  spec: string;
+  kind?: 'still' | 'video';
+  compact?: boolean;
+}
+
+const { label, spec, kind = 'still', compact = false } = Astro.props;
+---
+
+<figure class:list={['pending', { 'pending--compact': compact }]} aria-label={`Capture pending: ${label}`}>
+  <div class="pending__frame">
+    <span class="pending__corner pending__corner--tl" aria-hidden="true"></span>
+    <span class="pending__corner pending__corner--br" aria-hidden="true"></span>
+    <div class="pending__body">
+      <p class="hud hud--amber">
+        <span class="pending__icon" aria-hidden="true">{kind === 'video' ? '▶' : '◻'}</span>
+        Capture pending
+      </p>
+      <p class="pending__label">{label}</p>
+      {!compact && <p class="pending__spec">{spec}</p>}
+    </div>
+  </div>
+  <figcaption class="visually-hidden">
+    No footage yet. Planned capture: {label}. {spec}
+  </figcaption>
+</figure>
+
+<style>
+  .pending {
+    margin: 0;
+  }
+
+  .pending__frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    padding: var(--s-5);
+    border: 1px dashed rgb(232 145 58 / 0.35);
+    background:
+      repeating-linear-gradient(135deg, rgb(233 228 218 / 0.025) 0 10px, transparent 10px 20px),
+      var(--c-ink);
+    text-align: center;
+  }
+
+  .pending--compact .pending__frame {
+    aspect-ratio: auto;
+    min-height: 6.5rem;
+    padding: var(--s-4);
+  }
+
+  .pending__corner {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border-color: var(--c-amber);
+    border-style: solid;
+    opacity: 0.8;
+  }
+
+  .pending__corner--tl {
+    top: var(--s-3);
+    left: var(--s-3);
+    border-width: 1px 0 0 1px;
+  }
+
+  .pending__corner--br {
+    right: var(--s-3);
+    bottom: var(--s-3);
+    border-width: 0 1px 1px 0;
+  }
+
+  .pending__body {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 28rem;
+  }
+
+  .pending__icon {
+    margin-right: var(--s-1);
+  }
+
+  .pending__label {
+    font-family: var(--f-display);
+    font-size: var(--t-lg);
+    line-height: 1.2;
+  }
+
+  .pending--compact .pending__label {
+    font-size: var(--t-base);
+  }
+
+  .pending__spec {
+    font-size: var(--t-sm);
+    color: var(--c-ash);
+  }
+</style>

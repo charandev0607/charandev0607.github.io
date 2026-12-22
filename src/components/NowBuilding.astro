@@ -1,0 +1,293 @@
+---
+/**
+ * Home-page feature band for the project currently in development.
+ * Cinematic framing, honest labelling: status, AI assistance, dev-capture tags
+ * and a visible "capture pending" slot for footage that doesn't exist yet.
+ */
+import Media from './Media.astro';
+import PendingMedia from './PendingMedia.astro';
+import { projectUrl, splitTitle, srcOf, STATUS_LABEL, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const url = projectUrl(project);
+const pending = d.pendingMedia[0];
+const [titleMain, titleSub] = splitTitle(d.title);
+---
+
+<article class="nb reveal" aria-labelledby="nb-title">
+  <header class="nb__head">
+    <p class="hud hud--amber nb__kicker">
+      <span class="nb__rec" aria-hidden="true"></span>
+      Now building
+    </p>
+    <ul class="nb__pills" role="list">
+      {d.status && <li class="pill pill--live">{STATUS_LABEL[d.status]}</li>}
+      {d.aiAssisted && <li class="pill pill--ai">AI-assisted · Claude Code</li>}
+      <li class="pill">{d.badge}</li>
+    </ul>
+  </header>
+
+  <div class="nb__grid">
+    <div class="nb__media">
+      {
+        d.cover && (
+          <figure class="nb__shot letterbox">
+            <Media src={srcOf(d.cover)} alt={d.cover.alt} sizes="(min-width: 64em) 55vw, 100vw" />
+            <span class="nb__frame" aria-hidden="true" />
+            <figcaption class="nb__tag hud">
+              {d.cover.kind === 'dev-capture' ? 'Development capture' : 'Screenshot'}
+              {d.cover.caption && <span> · {d.cover.caption}</span>}
+            </figcaption>
+          </figure>
+        )
+      }
+      {pending && <PendingMedia label={pending.label} spec={pending.spec} kind={pending.kind} compact />}
+    </div>
+
+    <div class="nb__info">
+      <h3 id="nb-title" class="nb__title">
+        <a href={url}>{titleMain}</a>
+        {titleSub && <span class="nb__sub"><span class="visually-hidden"> — </span>{titleSub}</span>}
+      </h3>
+      {d.workingTitle && <p class="hud nb__wt">Working title</p>}
+      <p class="nb__summary">{d.summary}</p>
+      {d.statusNote && <p class="nb__note">{d.statusNote}</p>}
+
+      {
+        d.highlights.length > 0 && (
+          <ol class="nb__systems" role="list" aria-label="Systems in the slice">
+            {d.highlights.map((h, i) => (
+              <li>
+                <span class="hud" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {h}
+              </li>
+            ))}
+          </ol>
+        )
+      }
+
+      <div class="btn-row">
+        <a class="btn btn--primary" href={url}>
+          Read the case study<span class="visually-hidden">: {d.title}</span>
+        </a>
+        {d.process.length > 0 && <a class="btn" href={`${url}#process`}>How it's built</a>}
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .nb {
+    position: relative;
+    padding: var(--s-6);
+    border: 1px solid var(--c-line);
+    background:
+      radial-gradient(80% 60% at 0% 0%, rgb(232 145 58 / 0.07), transparent 60%),
+      linear-gradient(180deg, var(--c-char-1), var(--c-ink));
+  }
+
+  .nb::before {
+    content: '';
+    position: absolute;
+    inset: -1px -1px auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--c-amber), transparent 70%);
+  }
+
+  .nb__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    padding-bottom: var(--s-5);
+    margin-bottom: var(--s-6);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .nb__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .nb__rec {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--c-amber);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0.8rem var(--c-amber);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nb__rec {
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .nb__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nb__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--s-7);
+    align-items: start;
+  }
+
+  .nb__media {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .nb__shot {
+    --bar: 6%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--c-ink);
+  }
+
+  .nb__shot :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    filter: grayscale(0.7) contrast(1.08) brightness(0.8);
+    transition:
+      filter var(--d-slow) var(--ease-out),
+      transform var(--d-slow) var(--ease-out);
+  }
+
+  .nb:hover .nb__shot :global(img) {
+    filter: grayscale(0.25) contrast(1.05) brightness(0.9);
+    transform: scale(1.02);
+  }
+
+  .nb__frame {
+    position: absolute;
+    inset: calc(6% + var(--s-3)) var(--s-3);
+    z-index: 3;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--c-cyan), var(--c-cyan)) top left / 1.25rem 1px,
+      linear-gradient(var(--c-cyan), var(--c-cyan)) top left / 1px 1.25rem,
+      linear-gradient(var(--c-cyan), var(--c-cyan)) bottom right / 1.25rem 1px,
+      linear-gradient(var(--c-cyan), var(--c-cyan)) bottom right / 1px 1.25rem;
+    background-repeat: no-repeat;
+    opacity: 0.7;
+  }
+
+  .nb__tag {
+    position: absolute;
+    left: var(--s-4);
+    bottom: calc(6% + var(--s-3));
+    z-index: 3;
+    padding: 0.2rem 0.5rem;
+    background: rgb(7 8 10 / 0.8);
+    font-size: 0.625rem;
+  }
+
+  .nb__info {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .nb__title {
+    font-size: var(--t-2xl);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 144;
+  }
+
+  .nb__title a {
+    background: linear-gradient(var(--c-amber), var(--c-amber)) 0 100% / 0 2px no-repeat;
+    transition: background-size var(--d-base) var(--ease-out);
+  }
+
+  .nb__title a:hover {
+    background-size: 100% 2px;
+  }
+
+  .nb__sub {
+    display: block;
+    margin-top: var(--s-2);
+    font-size: 0.45em;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--c-ash);
+  }
+
+  .nb__wt {
+    color: var(--c-smoke);
+    margin-top: calc(-1 * var(--s-2));
+  }
+
+  .nb__summary {
+    color: var(--c-ash);
+  }
+
+  .nb__note {
+    padding-left: var(--s-3);
+    border-left: 2px solid var(--c-cyan);
+    font-size: var(--t-sm);
+  }
+
+  .nb__systems {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: var(--s-2) 0;
+    padding: 0;
+    list-style: none;
+    background: var(--c-line);
+    border: 1px solid var(--c-line);
+  }
+
+  .nb__systems li {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-3) var(--s-4);
+    background: var(--c-ink);
+    font-size: var(--t-sm);
+  }
+
+  .nb__systems .hud {
+    color: var(--c-amber);
+    font-size: 0.625rem;
+  }
+
+  @media (max-width: 64em) {
+    .nb__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 40em) {
+    .nb {
+      padding: var(--s-4);
+    }
+
+    .nb__systems {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

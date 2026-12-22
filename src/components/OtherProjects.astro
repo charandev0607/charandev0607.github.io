@@ -8,7 +8,7 @@ const unity = await getProjects((p) => p.data.group === 'unity');
 
 <section id="other" class="section section--tight" aria-labelledby="other-title">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head reveal">
       <p class="hud chapter">02 / Side quests</p>
       <h2 id="other-title">Other Projects</h2>
     </header>
@@ -16,13 +16,13 @@ const unity = await getProjects((p) => p.data.group === 'unity');
     <div class="other">
       {
         other.map((p) => (
-          <article class="row" aria-labelledby={`${p.id}-title`}>
+          <article class="row reveal" aria-labelledby={`${p.id}-title`}>
             <div class="row__thumb">
               {p.data.cover ? (
-                <Media src={srcOf(p.data.cover)} alt={p.data.cover.alt} />
+                <Media src={srcOf(p.data.cover)} alt={p.data.cover.alt} sizes="(max-width: 30em) 100vw, 9rem" />
               ) : (
-                <span class="row__ph" aria-hidden="true">
-                  {p.data.placeholder}
+                <span class:list={["row__ph", { "row__ph--generic": !p.data.placeholder }]} aria-hidden="true">
+                  {p.data.placeholder ?? p.data.title}
                 </span>
               )}
             </div>
@@ -36,12 +36,26 @@ const unity = await getProjects((p) => p.data.group === 'unity');
                   <li>{t}</li>
                 ))}
               </ul>
-              {p.data.hasPage && (
-                <a class="row__more" href={projectUrl(p)}>
-                  Case study <span aria-hidden="true">→</span>
-                  <span class="visually-hidden">: {p.data.title}</span>
-                </a>
-              )}
+              <div class="row__links">
+                {p.data.hasPage && (
+                  <a class="row__more" href={projectUrl(p)}>
+                    Case study <span aria-hidden="true">→</span>
+                    <span class="visually-hidden">: {p.data.title}</span>
+                  </a>
+                )}
+                {p.data.links.github && (
+                  <a class="row__ext" href={p.data.links.github} target="_blank" rel="noopener">
+                    GitHub <span aria-hidden="true">↗</span>
+                    <span class="visually-hidden">: {p.data.title} (opens in new tab)</span>
+                  </a>
+                )}
+                {p.data.links.itch && (
+                  <a class="row__ext" href={p.data.links.itch} target="_blank" rel="noopener">
+                    itch.io <span aria-hidden="true">↗</span>
+                    <span class="visually-hidden">: {p.data.title} (opens in new tab)</span>
+                  </a>
+                )}
+              </div>
             </div>
           </article>
         ))
@@ -133,6 +147,15 @@ const unity = await getProjects((p) => p.data.group === 'unity');
     color: #c94a4a;
   }
 
+  .row__ph--generic {
+    background:
+      repeating-linear-gradient(0deg, rgb(233 228 218 / 0.035) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(90deg, rgb(233 228 218 / 0.035) 0 1px, transparent 1px 18px),
+      radial-gradient(circle at 50% 60%, var(--c-char-2), var(--c-ink) 75%);
+    color: var(--c-engine-cpp);
+    letter-spacing: 0;
+  }
+
   .row__body {
     display: grid;
     gap: var(--s-2);
@@ -150,6 +173,25 @@ const unity = await getProjects((p) => p.data.group === 'unity');
   .row__body p {
     font-size: var(--t-sm);
     color: var(--c-ash);
+  }
+
+  .row__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-5);
+  }
+
+  .row__ext {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-ash);
+    padding-block: var(--s-1);
+  }
+
+  .row__ext:hover {
+    color: var(--c-bone);
   }
 
   .row__more {

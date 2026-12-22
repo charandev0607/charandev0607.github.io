@@ -1,19 +1,38 @@
 ---
+import Media from './Media.astro';
 import { hero, site } from '../data/site';
+import dungeonEscape from '../assets/projects/dungeon-escape/itch-screenshot.jpg';
+import vnNight from '../assets/projects/virudhunagar-2089/vn-night.jpg';
+import shooterSam from '../assets/projects/shooter-sam/itch-screenshot.jpg';
+
+// Real in-engine captures from my own projects, each labelled on screen.
+const reel = [
+  { src: dungeonEscape, project: 'Dungeon Escape', meta: 'UE 5.6 · C++', href: '/projects/dungeon-escape/' },
+  { src: vnNight, project: 'Virudhunagar 2089', meta: 'UE 5.7 · C++', href: '/projects/virudhunagar-2089/' },
+  { src: shooterSam, project: 'Shooter Sam', meta: 'UE 5.6 · C++', href: '/projects/shooter-sam/' },
+];
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title">
-  <div class="hero__backdrop" aria-hidden="true">
-    <img
-      src="/images/vn_night.jpg"
-      alt=""
-      width="1280"
-      height="720"
-      fetchpriority="high"
-      decoding="async"
-    />
+  <div class="hero__stage" aria-hidden="true">
+    <div class="hero__reel letterbox">
+      {
+        reel.map((r, i) => (
+          <div class="hero__frame" style={`--i:${i}`}>
+            <Media
+              src={r.src}
+              alt=""
+              sizes="100vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'low'}
+            />
+          </div>
+        ))
+      }
+    </div>
+    <div class="hero__grade"></div>
+    <canvas class="hero__embers" data-embers></canvas>
   </div>
-  <div class="hero__letterbox hero__letterbox--top" aria-hidden="true"></div>
 
   <div class="wrap hero__content">
     <p class="hud hud--cyan hero__tag">{hero.tag}</p>
@@ -45,53 +64,161 @@ import { hero, site } from '../data/site';
     </dl>
   </div>
 
-  <div class="hero__scroll hud" aria-hidden="true">Scroll</div>
+  <!-- Caption for the still on screen (synchronised with the reel by CSS timing). -->
+  <ul class="hero__captions" role="list" aria-label="Background stills">
+    {
+      reel.map((r, i) => (
+        <li style={`--i:${i}`}>
+          <a href={r.href}>
+            <span class="hud hero__cap-index">{String(i + 1).padStart(2, '0')} / 03</span>
+            <span class="hero__cap-title">{r.project}</span>
+            <span class="hud">{r.meta} · in-engine capture</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </section>
+
+<script>
+  // Ember particles: tiny, paused when off-screen or hidden, absent for reduced motion.
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-embers]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (canvas && !reduce.matches) {
+    const ctx = canvas.getContext('2d')!;
+    type P = { x: number; y: number; r: number; vx: number; vy: number; a: number; t: number };
+    let w = 0;
+    let h = 0;
+    let parts: P[] = [];
+    let raf = 0;
+    let visible = true;
+
+    const spawn = (anywhere: boolean): P => ({
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : h + 10,
+      r: Math.random() * 1.6 + 0.4,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -(Math.random() * 0.45 + 0.15),
+      a: Math.random() * 0.6 + 0.25,
+      t: Math.random() * Math.PI * 2,
+    });
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(70, Math.round(w / 22));
+      parts = Array.from({ length: count }, () => spawn(true));
+    };
+
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of parts) {
+        p.t += 0.02;
+        p.x += p.vx + Math.sin(p.t) * 0.15;
+        p.y += p.vy;
+        if (p.y < -10) Object.assign(p, spawn(false));
+        const flicker = 0.65 + Math.sin(p.t * 3) * 0.35;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, ${140 + Math.round(p.r * 30)}, 60, ${p.a * flicker})`;
+        ctx.shadowColor = 'rgba(255, 120, 40, 0.8)';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      run();
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', run);
+    window.addEventListener('resize', resize, { passive: true });
+    reduce.addEventListener('change', () => {
+      if (reduce.matches) {
+        cancelAnimationFrame(raf);
+        ctx.clearRect(0, 0, w, h);
+        visible = false;
+      }
+    });
+    resize();
+    run();
+  }
+</script>
 
 <style>
   .hero {
+    --cycle: 24s;
     position: relative;
     isolation: isolate;
     display: grid;
     align-items: end;
-    min-height: min(100svh - var(--nav-h), 60rem);
-    padding-block: var(--s-9) var(--s-8);
+    min-height: calc(100svh - var(--nav-h));
+    padding-block: var(--s-9) calc(var(--s-8) + 3rem);
     overflow: hidden;
   }
 
-  .hero__backdrop {
+  /* ---------- Stage: reel + grade + embers ---------- */
+  .hero__stage {
     position: absolute;
     inset: 0;
     z-index: -1;
   }
 
-  .hero__backdrop img {
+  .hero__reel {
+    --bar: 5.5%;
+    position: absolute;
+    inset: 0;
+    background: var(--c-void);
+  }
+
+  .hero__frame {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .hero__frame:first-child {
+    opacity: 1;
+  }
+
+  .hero__frame :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 70% 50%;
-    opacity: 0.42;
-    filter: saturate(0.75) contrast(1.05);
+    object-position: 65% 50%;
+    filter: saturate(0.78) contrast(1.06) brightness(0.62);
   }
 
-  /* Grade: crush to black on the left/bottom, warm ember glow from the right. */
-  .hero__backdrop::after {
-    content: '';
+  .hero__grade {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(60% 70% at 85% 60%, rgb(232 145 58 / 0.16), transparent 70%),
-      linear-gradient(90deg, var(--c-void) 8%, rgb(7 8 10 / 0.75) 45%, rgb(7 8 10 / 0.2) 100%),
-      linear-gradient(0deg, var(--c-void) 2%, transparent 45%);
+      radial-gradient(55% 65% at 82% 55%, rgb(232 145 58 / 0.14), transparent 70%),
+      linear-gradient(90deg, var(--c-void) 4%, rgb(7 8 10 / 0.82) 38%, rgb(7 8 10 / 0.3) 72%, rgb(7 8 10 / 0.5)),
+      linear-gradient(0deg, var(--c-void) 0%, rgb(7 8 10 / 0.4) 30%, transparent 55%);
   }
 
-  .hero__letterbox--top {
+  .hero__embers {
     position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--c-line-strong), transparent);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: screen;
+    pointer-events: none;
   }
 
+  /* ---------- Content ---------- */
   .hero__content {
     display: grid;
     gap: var(--s-5);
@@ -100,8 +227,8 @@ import { hero, site } from '../data/site';
   .hero__title {
     display: grid;
     font-size: var(--t-hero);
-    line-height: 0.92;
-    letter-spacing: -0.03em;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
   }
 
   .hero__greeting,
@@ -109,35 +236,47 @@ import { hero, site } from '../data/site';
     font-family: var(--f-mono);
     font-size: var(--t-md);
     font-weight: 500;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
     line-height: 1.6;
     color: var(--c-ash);
   }
 
   .hero__role {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    margin-top: var(--s-4);
     color: var(--c-amber);
-    margin-top: var(--s-3);
+  }
+
+  .hero__role::after {
+    content: '';
+    flex: 0 0 4rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--c-amber), transparent);
   }
 
   .hero__name {
     font-variation-settings: 'opsz' 144;
     font-weight: 300;
+    text-shadow: 0 0.1em 1.2em rgb(0 0 0 / 0.55);
   }
 
   .hero__intro {
-    max-width: 38rem;
+    max-width: 36rem;
     font-size: var(--t-md);
-    color: var(--c-ash);
+    color: #bdb6aa;
   }
 
   .hero__stats {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-5) var(--s-8);
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
     padding-top: var(--s-5);
     border-top: 1px solid var(--c-line);
+    max-width: 46rem;
   }
 
   .hero__stats div {
@@ -152,26 +291,215 @@ import { hero, site } from '../data/site';
     font-size: var(--t-lg);
   }
 
-  .hero__scroll {
+  /* ---------- Captions ---------- */
+  .hero__captions {
     position: absolute;
     right: var(--gutter);
-    bottom: var(--s-6);
-    writing-mode: vertical-rl;
-    color: var(--c-smoke);
+    bottom: calc(5.5% + var(--s-5));
+    z-index: 1;
+    display: grid;
+    width: min(20rem, 60vw);
+    padding: 0;
+    list-style: none;
   }
 
-  .hero__scroll::after {
-    content: '';
-    display: inline-block;
-    width: 1px;
-    height: 3rem;
-    margin-top: var(--s-3);
-    background: linear-gradient(var(--c-smoke), transparent);
+  .hero__captions li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
   }
 
-  @media (max-width: 40em) {
-    .hero__scroll {
-      display: none;
+  .hero__captions li:first-child {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .hero__captions a {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-3) var(--s-4);
+    border-left: 1px solid var(--c-amber);
+    background: linear-gradient(90deg, rgb(7 8 10 / 0.75), rgb(7 8 10 / 0.2));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .hero__captions a:hover .hero__cap-title {
+    color: var(--c-amber);
+  }
+
+  .hero__cap-title {
+    font-family: var(--f-display);
+    font-size: var(--t-lg);
+    line-height: 1.2;
+    transition: color var(--d-fast) ease;
+  }
+
+  .hero__cap-index {
+    color: var(--c-amber);
+  }
+
+  /* ---------- Motion (only when allowed) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__frame {
+      animation: reel-frame var(--cycle) linear infinite both;
+      animation-delay: calc(var(--i) * var(--cycle) / 3 - 2s);
+    }
+
+    .hero__frame :global(img) {
+      animation: reel-drift var(--cycle) linear infinite both;
+      animation-delay: calc(var(--i) * var(--cycle) / 3 - 2s);
+    }
+
+    .hero__captions li {
+      animation: reel-caption var(--cycle) linear infinite both;
+      animation-delay: calc(var(--i) * var(--cycle) / 3 - 2s);
+    }
+
+    /* Pause the reel while someone is reading a caption. */
+    .hero__captions:hover li,
+    .hero__captions:focus-within li,
+    .hero:has(.hero__captions:hover) .hero__frame,
+    .hero:has(.hero__captions:hover) .hero__frame :global(img),
+    .hero:has(.hero__captions:focus-within) .hero__frame,
+    .hero:has(.hero__captions:focus-within) .hero__frame :global(img) {
+      animation-play-state: paused;
+    }
+
+    /* Opening: letterbox bars slide in, content rises. */
+    .hero__reel::before,
+    .hero__reel::after {
+      animation: bars-in 1.2s var(--ease-out) both;
+    }
+
+    .hero__content > * {
+      animation: rise 900ms var(--ease-out) both;
+    }
+
+    .hero__content > :nth-child(2) {
+      animation-delay: 80ms;
+    }
+
+    .hero__content > :nth-child(3) {
+      animation-delay: 160ms;
+    }
+
+    .hero__content > :nth-child(4) {
+      animation-delay: 240ms;
+    }
+
+    .hero__content > :nth-child(5) {
+      animation-delay: 320ms;
+    }
+
+    /* Scroll parallax: the stage sinks and dims as you scroll away (no JS). */
+    @supports (animation-timeline: scroll()) {
+      .hero__stage {
+        animation: stage-out linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+    }
+  }
+
+  @keyframes reel-frame {
+    0% {
+      opacity: 0;
+    }
+    6%,
+    33.3% {
+      opacity: 1;
+    }
+    40%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes reel-drift {
+    0% {
+      transform: scale(1.1) translateX(1.5%);
+    }
+    40% {
+      transform: scale(1.02) translateX(-1%);
+    }
+    100% {
+      transform: scale(1.02) translateX(-1%);
+    }
+  }
+
+  @keyframes reel-caption {
+    0%,
+    4% {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+    }
+    9%,
+    31% {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    35%,
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  @keyframes bars-in {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  @keyframes stage-out {
+    to {
+      transform: translateY(14svh);
+      opacity: 0.35;
+    }
+  }
+
+  .hero__reel::before {
+    transform-origin: top;
+  }
+
+  .hero__reel::after {
+    transform-origin: bottom;
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 48em) {
+    .hero {
+      padding-bottom: calc(var(--s-8) + 5.5rem);
+    }
+
+    .hero__grade {
+      background:
+        linear-gradient(0deg, var(--c-void) 0%, rgb(7 8 10 / 0.85) 45%, rgb(7 8 10 / 0.45) 100%);
+    }
+
+    .hero__captions {
+      left: var(--gutter);
+      right: auto;
+      width: auto;
+      max-width: calc(100% - 2 * var(--gutter));
+    }
+
+    .hero__captions a {
+      padding: var(--s-2) var(--s-3);
+    }
+
+    .hero__cap-title {
+      font-size: var(--t-base);
     }
   }
 </style>

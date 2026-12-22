@@ -86,7 +86,13 @@ export const collections = {
         tags: z.array(z.string()).default([]),
 
         features: z.array(z.string()).default([]),
+        /** Short system names for compact displays (e.g. the home "Now building" band). */
+        highlights: z.array(z.string()).default([]),
         contributions: z.array(z.string()).default([]),
+        /** True when code was substantially written with an AI coding agent. Shown as a badge. */
+        aiAssisted: z.boolean().default(false),
+        /** How the project is actually built: tools, roles, verification. Only record-backed claims. */
+        process: z.array(section).default([]),
         implementation: z.array(section).default([]),
         challenges: z.array(section).default([]),
         lessons: z.array(z.string()).default([]),
@@ -108,6 +114,14 @@ export const collections = {
             other: z.array(link).default([]),
           })
           .default({ other: [] }),
+
+        /**
+         * Media that is planned but not captured yet. Rendered as clearly labelled
+         * empty frames ("Capture pending"), never as fake footage.
+         */
+        pendingMedia: z
+          .array(z.object({ label: z.string(), spec: z.string(), kind: z.enum(['still', 'video']).default('still') }))
+          .default([]),
 
         related: z.array(reference('projects')).default([]),
         /** Internal notes on missing media; never rendered. */

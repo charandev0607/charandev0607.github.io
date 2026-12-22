@@ -15,9 +15,10 @@ features:
   - Physics-driven marble movement
   - Neon maze of pegs and obstacles leading to a goal
 cover:
-  legacySrc: /images/marblerun.jpg
-  alt: Marble Run
-  kind: thumbnail
+  src: ../../assets/projects/marble-run/itch-screenshot.jpg
+  alt: "Marble Run: a neon peg maze floating in front of a pink and blue nebula"
+  caption: Screenshot from the game's itch.io page
+  kind: gameplay
 links:
   itch: https://charan-dev0607.itch.io/marble-run
 related: [crystal-cavern, dungeon-escape, mars-marine]

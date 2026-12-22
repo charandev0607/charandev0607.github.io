@@ -16,15 +16,15 @@ features:
   - Enemy AI built on custom Behavior Tree services and tasks
   - AI tracks the player, detects line of sight and shoots
 cover:
-  legacySrc: /images/shootersam.jpg
-  alt: Shooter Sam
-  kind: thumbnail
+  src: ../../assets/projects/shooter-sam/itch-screenshot.jpg
+  alt: "Shooter Sam: an armoured player character running down a sci-fi corridor, health bar at the top left"
+  caption: Screenshot from the game's itch.io page
+  kind: gameplay
 links:
   github: https://github.com/charandev0607/ShooterSam
   itch: https://charan-dev0607.itch.io/shootersam
 related: [sword-combat, dungeon-escape, mars-marine]
 mediaWanted:
-  - 1920×1080 gameplay screenshots (the current image is a 192×192 thumbnail)
   - Short combat clip showing the AI using line of sight
 ---
 

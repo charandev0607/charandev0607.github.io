@@ -1,9 +1,9 @@
 ---
-title: Sword Combat Vertical Slice
+title: Sword Combat — Unreal Engine 5.7
 workingTitle: true
-summary: A third-person, souls-like sword-combat vertical slice in Unreal Engine 5.7, with combat, evasion and boss AI systems written as C++ components and tuned through data assets.
+summary: A third-person, souls-like sword-combat vertical slice in Unreal Engine 5.7. Combat, evasion and boss-AI systems are built as C++ components with AI assistance from Claude Code, then play-tested and tuned in the editor.
 status: in-development
-statusNote: Single-player vertical slice for Windows PC, in active development. No public build yet.
+statusNote: In development. No public build is available yet, and this is not a released game.
 group: main
 order: 0
 featured: true
@@ -11,10 +11,11 @@ stack: cpp
 engine: { name: Unreal Engine, version: '5.7' }
 badge: C++ · UE 5.7
 languages: [C++, Python (editor scripting)]
-tools: [Unreal Engine 5.7, StateTree, EQS, Control Rig, Enhanced Input, UMG, Mixamo]
+tools: [Unreal Engine 5.7, Claude Code, StateTree, EQS, Control Rig, Enhanced Input, UMG, Mixamo]
 platforms: [Windows PC]
-tags: [C++, Melee Combat, Boss AI, StateTree, Animation, Data-driven]
+tags: [C++, AI-assisted, Melee Combat, Boss AI, StateTree, Animation, Data-driven]
 
+highlights: [Combo & charge attacks, Parry & perfect parry, Dodge & stamina, Lock-on targeting, Hit reactions & poise, Boss AI (StateTree)]
 features:
   - Light combo string with a 0.4 s input buffer, and a hold-to-charge heavy attack
   - Swept multi-point blade traces during hit windows, one hit per target per window, with hit-stop and knockback
@@ -26,6 +27,27 @@ features:
   - Two sword grips managed by a dedicated grip component
   - Keyboard and gamepad layouts (PlayStation and Xbox button names)
   - A boss enemy, Protector Nemesis, with a poise/stagger meter, StateTree attack tasks, spacing and circling movement, and a decision component
+
+aiAssisted: true
+process:
+  - title: AI-assisted development
+    body: >-
+      The C++ gameplay code and editor automation are written with Claude Code, Anthropic's AI
+      coding agent, working inside rules set in the project's CLAUDE.md: Epic's coding standard,
+      gameplay values in data assets rather than code, new systems as components instead of edits
+      to the combo system, and no Tick where it isn't needed. Claude Code can also drive the open
+      editor through Python remote execution.
+  - title: Direction and approval
+    body: >-
+      Each new feature starts as a short plan that I approve before implementation, and animation
+      changes to combat need my explicit approval. I set the priorities: no boss work until the
+      sword combat looked convincing. Some design calls are recorded as mine, for example keeping
+      the template's enemy evade until the decision system replaces it.
+  - title: Play-testing and validation
+    body: >-
+      After each code change the project is built and I'm told what to test in Play-in-Editor.
+      Changes are approved or rejected after manual play tests and visual inspection, and the
+      boss's first fight was played by me. There are no automated tests yet.
 
 implementation:
   - title: Component architecture
@@ -113,6 +135,14 @@ gallery:
     alt: Close-up of the diamond lock-on marker on a mannequin's torso next to the stamina bar
     caption: Lock-on marker and stamina bar, both built in C++
     kind: ui
+
+pendingMedia:
+  - label: Boss-arena gameplay
+    spec: 10–20 s clip, 1920×1080, 60 fps. Heroine vs Protector Nemesis in the Choir Wood arena.
+    kind: video
+  - label: Boss-arena hero still
+    spec: 1920×1080 in-game screenshot with final lighting and the HUD hidden.
+    kind: still
 
 related: [shooter-sam, dungeon-escape, virudhunagar-2089]
 

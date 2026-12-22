@@ -16,15 +16,16 @@ features:
   - Locks and collectable keys
   - Escape puzzles assembled from those components
 cover:
-  legacySrc: /images/dungeonescape.jpg
-  alt: Dungeon Escape
-  kind: thumbnail
+  src: ../../assets/projects/dungeon-escape/itch-screenshot.jpg
+  alt: "Dungeon Escape: a torch-lit stone hall with a red-lit gate at the far end"
+  caption: Screenshot from the game's itch.io page
+  kind: gameplay
 links:
   github: https://github.com/charandev0607/DungeonEscape
   itch: https://charan-dev0607.itch.io/dungeonescape
 related: [shooter-sam, sword-combat, crystal-cavern]
 mediaWanted:
-  - 1920×1080 screenshots of a puzzle room (the current image is a 192×192 thumbnail)
+  - Short clip of a puzzle being solved (door, key, moving wall)
 ---
 
 A first-person puzzle game set in a medieval dungeon. I wrote reusable C++ components for

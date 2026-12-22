@@ -18,14 +18,15 @@ features:
   - Niagara effects
   - HUD with character portraits
 cover:
-  legacySrc: /images/marsmarine.jpg
-  alt: Mars Marine
-  kind: thumbnail
+  src: ../../assets/projects/mars-marine/itch-screenshot.jpg
+  alt: "Mars Marine: top-down view of alien creatures on the red Martian surface, with the marine health HUD at the top"
+  caption: Screenshot from the game's itch.io page
+  kind: gameplay
 links:
   itch: https://charan-dev0607.itch.io/mars-marine
 related: [shooter-sam, crystal-cavern, star-wars-fan-project]
 mediaWanted:
-  - 1920×1080 screenshots (the current image is a 192×192 thumbnail)
+  - Short clip of an alien wave fight
 ---
 
 A sci-fi shooter on the surface of Mars. Fight waves of aliens using Enhanced Input controls,
