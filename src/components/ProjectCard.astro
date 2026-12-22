@@ -1,50 +1,83 @@
 ---
-import type { Project } from '../data/projects';
+import Media from './Media.astro';
+import { isLowRes, projectUrl, srcOf, STATUS_LABEL, type Project } from '../lib/projects';
 
 interface Props {
   project: Project;
+  headingLevel?: 'h2' | 'h3';
 }
 
-const { project } = Astro.props;
+const { project, headingLevel: H = 'h3' } = Astro.props;
+const d = project.data;
+const href = d.hasPage ? projectUrl(project) : undefined;
+const cover = d.cover;
+const lowRes = cover ? isLowRes(srcOf(cover)) : false;
 ---
 
-<article class="card" data-engine={project.engine} aria-labelledby={`${project.slug}-title`}>
-  <div class="card__thumb">
+<article class="card" data-stack={d.stack} aria-labelledby={`${project.id}-title`}>
+  <div class:list={['card__thumb', { 'card__thumb--lowres': lowRes }]}>
     {
-      project.image && (
-        <>
-          {/* Legacy captures are 192×192: show them near native size over a
-              blurred, graded copy instead of upscaling to fill 16:9. */}
-          <img class="card__blur" src={project.image.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <img
-            class="card__img"
-            src={project.image.src}
-            alt={project.image.alt}
-            width="192"
-            height="192"
-            loading="lazy"
-            decoding="async"
+      cover &&
+        (lowRes ? (
+          <>
+            {/* Legacy captures are 192×192: show them near native size over a
+                blurred, graded copy instead of upscaling to fill 16:9. */}
+            <img class="card__blur" src={srcOf(cover) as string} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+            <Media src={srcOf(cover)} alt={cover.alt} class="card__img" />
+          </>
+        ) : (
+          <Media
+            src={srcOf(cover)}
+            alt={cover.alt}
+            class:list={["card__img", "card__img--fill", { "card__img--dev": cover.kind === "dev-capture" }]}
+            sizes="(min-width: 76rem) 24rem, (min-width: 40rem) 50vw, 100vw"
           />
-        </>
+        ))
+    }
+    {
+      !cover && (
+        <span class:list={["card__ph", { "card__ph--generic": !d.placeholder }]} aria-hidden="true">
+          {d.placeholder ?? d.title}
+        </span>
       )
     }
-    <span class="card__badge hud">{project.badge}</span>
+    <span class="card__badge hud">{d.badge}</span>
+    {d.status && <span class="card__status hud">{STATUS_LABEL[d.status]}</span>}
   </div>
 
   <div class="card__body">
-    <h3 id={`${project.slug}-title`}>{project.title}</h3>
-    <p>{project.summary}</p>
+    <H id={`${project.id}-title`}>
+      {href ? <a href={href} class="card__title-link">{d.title}</a> : d.title}
+    </H>
+    <p>{d.summary}</p>
     <ul class="chips" role="list">
-      {project.tags.map((t) => <li>{t}</li>)}
+      {d.tags.map((t) => <li>{t}</li>)}
     </ul>
-    {
-      project.github && (
-        <a class="card__link" href={project.github} target="_blank" rel="noopener">
-          GitHub <span aria-hidden="true">→</span>
-          <span class="visually-hidden">: {project.title} (opens in new tab)</span>
-        </a>
-      )
-    }
+    <div class="card__links">
+      {
+        href && (
+          <a class="card__link card__link--primary" href={href}>
+            Case study <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+      {
+        d.links.github && (
+          <a class="card__link" href={d.links.github} target="_blank" rel="noopener">
+            GitHub <span aria-hidden="true">↗</span>
+            <span class="visually-hidden">: {d.title} (opens in new tab)</span>
+          </a>
+        )
+      }
+      {
+        d.links.itch && (
+          <a class="card__link" href={d.links.itch} target="_blank" rel="noopener">
+            itch.io <span aria-hidden="true">↗</span>
+            <span class="visually-hidden">: {d.title} (opens in new tab)</span>
+          </a>
+        )
+      }
+    </div>
   </div>
 </article>
 
@@ -61,11 +94,11 @@ const { project } = Astro.props;
       transform var(--d-base) var(--ease-out);
   }
 
-  .card[data-engine='blueprint'] {
+  .card[data-stack='blueprint'] {
     --engine: var(--c-engine-blueprint);
   }
 
-  .card[data-engine='unity'] {
+  .card[data-stack='unity'] {
     --engine: var(--c-engine-unity);
   }
 
@@ -73,6 +106,7 @@ const { project } = Astro.props;
     content: '';
     position: absolute;
     inset: -1px -1px auto;
+    z-index: 1;
     height: 2px;
     background: var(--engine);
     transform: scaleX(0);
@@ -109,7 +143,7 @@ const { project } = Astro.props;
     filter: blur(22px) saturate(0.8) brightness(0.45);
   }
 
-  .card__img {
+  .card__thumb :global(.card__img) {
     position: relative;
     width: auto;
     height: 86%;
@@ -119,14 +153,67 @@ const { project } = Astro.props;
     box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.55);
   }
 
-  .card__badge {
+  .card__thumb :global(.card__img--fill) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    box-shadow: none;
+    transition: transform var(--d-slow) var(--ease-out);
+  }
+
+  .card__thumb :global(.card__img--dev) {
+    filter: grayscale(0.7) contrast(1.08) brightness(0.8);
+  }
+
+  .card:hover :global(.card__img--fill) {
+    transform: scale(1.03);
+  }
+
+  .card__ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 70%, #3a1010, #0a0a0a 70%);
+    font-family: var(--f-display);
+    font-size: var(--t-lg);
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    text-align: center;
+    white-space: pre-line;
+    color: #c94a4a;
+  }
+
+  .card__ph--generic {
+    background:
+      repeating-linear-gradient(0deg, rgb(233 228 218 / 0.035) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, rgb(233 228 218 / 0.035) 0 1px, transparent 1px 24px),
+      radial-gradient(circle at 50% 60%, var(--c-char-2), var(--c-ink) 75%);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: var(--engine);
+  }
+
+  .card__badge,
+  .card__status {
     position: absolute;
     top: var(--s-3);
-    left: var(--s-3);
     padding: 0.2rem 0.5rem;
     background: rgb(7 8 10 / 0.8);
-    color: var(--engine);
     font-size: 0.625rem;
+  }
+
+  .card__badge {
+    left: var(--s-3);
+    color: var(--engine);
+  }
+
+  .card__status {
+    right: var(--s-3);
+    color: var(--c-ash);
   }
 
   .card__body {
@@ -137,8 +224,17 @@ const { project } = Astro.props;
     padding: var(--s-5);
   }
 
-  .card__body h3 {
+  .card__body :is(h2, h3) {
     font-size: var(--t-lg);
+  }
+
+  .card__title-link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--d-base) var(--ease-out);
+  }
+
+  .card__title-link:hover {
+    background-size: 100% 1px;
   }
 
   .card__body p {
@@ -147,14 +243,23 @@ const { project } = Astro.props;
     color: var(--c-ash);
   }
 
+  .card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+
   .card__link {
-    align-self: start;
     font-family: var(--f-mono);
     font-size: var(--t-xs);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--engine);
+    color: var(--c-ash);
     padding-block: var(--s-2);
+  }
+
+  .card__link--primary {
+    color: var(--engine);
   }
 
   .card__link:hover {

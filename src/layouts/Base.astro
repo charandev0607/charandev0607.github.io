@@ -12,7 +12,10 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Root-relative URL of the social image (1200px+ wide recommended). */
   image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'article';
   noindex?: boolean;
 }
 
@@ -20,6 +23,8 @@ const {
   title = site.title,
   description = site.description,
   image = site.ogImage,
+  imageAlt = site.ogImageAlt,
+  ogType = 'website',
   noindex = false,
 } = Astro.props;
 
@@ -39,17 +44,23 @@ const ogImage = new URL(image, Astro.site);
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#07080a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="author" content={site.name} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

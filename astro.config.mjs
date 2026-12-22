@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // User site on GitHub Pages: served from the domain root, so no `base`.
 export default defineConfig({
@@ -7,7 +8,12 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   build: {
-    // Keep /404.html at the root so GitHub Pages picks it up.
+    // /projects/<slug>/index.html → clean URLs on GitHub Pages.
     format: 'directory',
   },
+  integrations: [
+    sitemap({
+      filter: (page) => !page.endsWith('/404/') && !page.endsWith('/404'),
+    }),
+  ],
 });

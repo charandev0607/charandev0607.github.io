@@ -13,6 +13,7 @@ export const site = {
     'Charan Dev S, Unreal Engine 5 game developer (C++ & Blueprints). Portfolio of games and projects.',
   url: 'https://charandev0607.github.io',
   ogImage: '/images/vn_night.jpg',
+  ogImageAlt: 'Virudhunagar 2089: player at the temple junction at night',
   email: 'charandevsubramanian@gmail.com',
   resume: '/RESUME.pdf',
   github: 'https://github.com/charandev0607',

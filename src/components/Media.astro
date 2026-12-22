@@ -1,0 +1,57 @@
+---
+/**
+ * Renders project media from either source type:
+ *  - a legacy public URL (/images/*.jpg): served byte-for-byte, never re-encoded;
+ *  - an imported asset: optimised to AVIF/WebP with responsive widths.
+ */
+import { Picture } from 'astro:assets';
+import { legacySize, type MediaSrc } from '../lib/projects';
+
+interface Props {
+  src: MediaSrc;
+  alt: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes = '(min-width: 76rem) 76rem, 100vw',
+  loading = 'lazy',
+  fetchpriority,
+  class: className,
+} = Astro.props;
+
+const legacy = typeof src === 'string' ? legacySize(src) : null;
+---
+
+{
+  typeof src === 'string' ? (
+    <img
+      src={src}
+      alt={alt}
+      width={legacy![0]}
+      height={legacy![1]}
+      loading={loading}
+      fetchpriority={fetchpriority}
+      decoding="async"
+      class={className}
+    />
+  ) : (
+    <Picture
+      src={src}
+      alt={alt}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[480, 800, 1280, src.width].filter((w, i, a) => w <= src.width && a.indexOf(w) === i)}
+      sizes={sizes}
+      loading={loading}
+      fetchpriority={fetchpriority}
+      decoding="async"
+      class={className}
+    />
+  )
+}

@@ -1,0 +1,149 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { site } from '../../data/site';
+import { getProjects, STACK_LABEL, type Project } from '../../lib/projects';
+
+const all = await getProjects();
+const paged = all.filter((p) => p.data.hasPage);
+const listed = all.filter((p) => !p.data.hasPage);
+
+const groups: { key: Project['data']['stack']; blurb: string }[] = [
+  { key: 'cpp', blurb: 'Gameplay systems, AI and tools written in C++.' },
+  { key: 'blueprint', blurb: 'Rapid prototypes and complete games built with Blueprints.' },
+  { key: 'unity', blurb: 'Smaller games built in Unity 6 with C#.' },
+];
+---
+
+<Base
+  title={`Projects | ${site.name}`}
+  description="Case studies of Unreal Engine 5 (C++ and Blueprints) and Unity (C#) game projects by Charan Dev S."
+>
+  <section class="wrap idx" aria-labelledby="idx-title">
+    <nav class="crumbs hud" aria-label="Breadcrumb">
+      <ol role="list">
+        <li><a href="/">Home</a></li>
+        <li aria-current="page">Projects</li>
+      </ol>
+    </nav>
+
+    <header class="idx__head">
+      <p class="hud chapter">Archive</p>
+      <h1 id="idx-title">Projects</h1>
+      <p>
+        {paged.length} case studies and {listed.length} smaller games across Unreal Engine 5 and Unity.
+      </p>
+    </header>
+
+    {
+      groups.map((g) => {
+        const items = all.filter((p) => p.data.stack === g.key);
+        if (items.length === 0) return null;
+        return (
+          <section class="idx__group" data-stack={g.key} aria-labelledby={`grp-${g.key}`}>
+            <header class="idx__group-head">
+              <h2 id={`grp-${g.key}`}>{STACK_LABEL[g.key]}</h2>
+              <p>{g.blurb}</p>
+              <span class="hud" aria-hidden="true">
+                {String(items.length).padStart(2, '0')}
+              </span>
+            </header>
+            <div class="idx__grid">
+              {items.map((p) => (
+                <ProjectCard project={p} />
+              ))}
+            </div>
+          </section>
+        );
+      })
+    }
+  </section>
+</Base>
+
+<style>
+  .idx {
+    padding-block: var(--s-7) var(--s-9);
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--s-2);
+    color: var(--c-smoke);
+  }
+
+  .crumbs a:hover,
+  .crumbs [aria-current] {
+    color: var(--c-bone);
+  }
+
+  .idx__head {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-8) var(--s-7);
+  }
+
+  .idx__head h1 {
+    font-size: var(--t-hero);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .idx__head p:last-child {
+    max-width: var(--w-prose);
+    color: var(--c-ash);
+    font-size: var(--t-md);
+  }
+
+  .idx__group {
+    --engine: var(--c-engine-cpp);
+    padding-top: var(--s-7);
+  }
+
+  .idx__group[data-stack='blueprint'] {
+    --engine: var(--c-engine-blueprint);
+  }
+
+  .idx__group[data-stack='unity'] {
+    --engine: var(--c-engine-unity);
+  }
+
+  .idx__group-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--s-2) var(--s-5);
+    align-items: end;
+    padding-bottom: var(--s-4);
+    margin-bottom: var(--s-6);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .idx__group-head h2 {
+    font-size: var(--t-xl);
+  }
+
+  .idx__group-head p {
+    grid-row: 2;
+    color: var(--c-ash);
+    font-size: var(--t-sm);
+  }
+
+  .idx__group-head .hud {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    font-size: var(--t-lg);
+    color: var(--engine);
+  }
+
+  .idx__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--s-5);
+  }
+</style>

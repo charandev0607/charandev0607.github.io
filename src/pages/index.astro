@@ -7,7 +7,11 @@ import OtherProjects from '../components/OtherProjects.astro';
 import Skills from '../components/Skills.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
-import { spotlight, mainProjects } from '../data/projects';
+import { getProjects } from '../lib/projects';
+
+const main = await getProjects((p) => p.data.group === 'main');
+const [nowBuilding, spotlight] = main.filter((p) => p.data.featured);
+const grid = main.filter((p) => !p.data.featured);
 ---
 
 <Base>
@@ -21,11 +25,25 @@ import { spotlight, mainProjects } from '../data/projects';
         <p>Built in Unreal Engine 5.</p>
       </header>
 
-      <Spotlight project={spotlight} />
+      {
+        nowBuilding && (
+          <Spotlight
+            project={nowBuilding}
+            label="Now building · C++ · UE 5.7"
+            featureLimit={5}
+            showGallery={false}
+          />
+        )
+      }
+      {spotlight && <Spotlight project={spotlight} label={`Spotlight · ${spotlight.data.badge}`} flip />}
 
       <div class="grid">
-        {mainProjects.map((p) => <ProjectCard project={p} />)}
+        {grid.map((p) => <ProjectCard project={p} />)}
       </div>
+
+      <p class="all-link">
+        <a href="/projects/" class="btn">All projects <span aria-hidden="true">→</span></a>
+      </p>
     </div>
   </section>
 
@@ -40,5 +58,10 @@ import { spotlight, mainProjects } from '../data/projects';
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--s-5);
+    margin-top: var(--s-8);
+  }
+
+  .all-link {
+    margin-top: var(--s-7);
   }
 </style>

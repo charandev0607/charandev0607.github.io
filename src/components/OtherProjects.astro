@@ -1,5 +1,9 @@
 ---
-import { otherProjects, unityProjects } from '../data/projects';
+import Media from './Media.astro';
+import { getProjects, projectUrl, srcOf } from '../lib/projects';
+
+const other = await getProjects((p) => p.data.group === 'other');
+const unity = await getProjects((p) => p.data.group === 'unity');
 ---
 
 <section id="other" class="section section--tight" aria-labelledby="other-title">
@@ -11,44 +15,65 @@ import { otherProjects, unityProjects } from '../data/projects';
 
     <div class="other">
       {
-        otherProjects.map((p) => (
-          <article class="row" aria-labelledby={`${p.slug}-title`}>
+        other.map((p) => (
+          <article class="row" aria-labelledby={`${p.id}-title`}>
             <div class="row__thumb">
-              {p.image ? (
-                <img src={p.image.src} alt={p.image.alt} width="192" height="192" loading="lazy" decoding="async" />
+              {p.data.cover ? (
+                <Media src={srcOf(p.data.cover)} alt={p.data.cover.alt} />
               ) : (
                 <span class="row__ph" aria-hidden="true">
-                  {p.placeholder}
+                  {p.data.placeholder}
                 </span>
               )}
             </div>
             <div class="row__body">
-              <h3 id={`${p.slug}-title`}>{p.title}</h3>
-              <p>{p.summary}</p>
+              <h3 id={`${p.id}-title`}>
+                {p.data.hasPage ? <a href={projectUrl(p)}>{p.data.title}</a> : p.data.title}
+              </h3>
+              <p>{p.data.summary}</p>
               <ul class="chips" role="list">
-                {p.tags.map((t) => (
+                {p.data.tags.map((t) => (
                   <li>{t}</li>
                 ))}
               </ul>
+              {p.data.hasPage && (
+                <a class="row__more" href={projectUrl(p)}>
+                  Case study <span aria-hidden="true">→</span>
+                  <span class="visually-hidden">: {p.data.title}</span>
+                </a>
+              )}
             </div>
           </article>
         ))
       }
     </div>
 
-    <aside class="unity" aria-label="Unity projects">
-      <p class="hud" style="color: var(--c-engine-unity)">Unity 6 · C#</p>
-      <p>
-        <b>{unityProjects.heading}</b>{' '}
+    <aside class="unity" aria-labelledby="unity-title">
+      <p id="unity-title" class="hud" style="color: var(--c-engine-unity)">Also in Unity 6 · C#</p>
+      <ul class="unity__list" role="list">
         {
-          unityProjects.items.map((item, i) => (
-            <>
-              {i > 0 && ' · '}
-              {item.title} ({item.note})
-            </>
+          unity.map((p) => (
+            <li>
+              <b>{p.data.title}</b>
+              <span>{p.data.summary}</span>
+              <span class="unity__links">
+                {p.data.links.itch && (
+                  <a href={p.data.links.itch} target="_blank" rel="noopener">
+                    itch.io <span aria-hidden="true">↗</span>
+                    <span class="visually-hidden">: {p.data.title} (opens in new tab)</span>
+                  </a>
+                )}
+                {p.data.links.github && (
+                  <a href={p.data.links.github} target="_blank" rel="noopener">
+                    GitHub <span aria-hidden="true">↗</span>
+                    <span class="visually-hidden">: {p.data.title} (opens in new tab)</span>
+                  </a>
+                )}
+              </span>
+            </li>
           ))
-        }.
-      </p>
+        }
+      </ul>
     </aside>
   </div>
 </section>
@@ -71,6 +96,12 @@ import { otherProjects, unityProjects } from '../data/projects';
     padding: var(--s-4);
     background: var(--c-char-1);
     border: 1px solid var(--c-line);
+    transition: border-color var(--d-base) ease;
+  }
+
+  .row:hover,
+  .row:focus-within {
+    border-color: var(--c-line-strong);
   }
 
   .row__thumb {
@@ -81,7 +112,7 @@ import { otherProjects, unityProjects } from '../data/projects';
     background: var(--c-ink);
   }
 
-  .row__thumb img {
+  .row__thumb :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -112,14 +143,28 @@ import { otherProjects, unityProjects } from '../data/projects';
     font-size: var(--t-lg);
   }
 
+  .row__body h3 a:hover {
+    color: var(--c-amber);
+  }
+
   .row__body p {
     font-size: var(--t-sm);
     color: var(--c-ash);
   }
 
+  .row__more {
+    justify-self: start;
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-amber);
+    padding-block: var(--s-1);
+  }
+
   .unity {
     display: grid;
-    gap: var(--s-2);
+    gap: var(--s-4);
     margin-top: var(--s-6);
     padding: var(--s-5);
     border: 1px dashed var(--c-line-strong);
@@ -127,9 +172,39 @@ import { otherProjects, unityProjects } from '../data/projects';
     color: var(--c-ash);
   }
 
-  .unity b {
+  .unity__list {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .unity__list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+  }
+
+  .unity__list b {
     color: var(--c-bone);
     font-weight: 600;
+  }
+
+  .unity__links {
+    display: inline-flex;
+    gap: var(--s-4);
+    margin-left: auto;
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .unity__links a {
+    color: var(--c-engine-unity);
+  }
+
+  .unity__links a:hover {
+    color: var(--c-bone);
   }
 
   @media (max-width: 30em) {
@@ -141,6 +216,10 @@ import { otherProjects, unityProjects } from '../data/projects';
     .row__thumb {
       width: 100%;
       aspect-ratio: 16 / 9;
+    }
+
+    .unity__links {
+      margin-left: 0;
     }
   }
 </style>

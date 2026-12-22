@@ -1,62 +1,104 @@
 ---
-import type { Spotlight } from '../data/projects';
+import Media from './Media.astro';
+import { projectUrl, srcOf, STATUS_LABEL, type Project } from '../lib/projects';
 
 interface Props {
-  project: Spotlight;
+  project: Project;
+  /** HUD label above the title. */
+  label: string;
+  /** Limit the feature list on the home page; the case study shows all. */
+  featureLimit?: number;
+  showGallery?: boolean;
+  /** Mirror the layout (media on the right). */
+  flip?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, label, featureLimit, showGallery = true, flip = false } = Astro.props;
+const d = project.data;
+const features = featureLimit ? d.features.slice(0, featureLimit) : d.features;
+const isDevCapture = d.cover?.kind === 'dev-capture';
 ---
 
-<article class="spot" aria-labelledby={`${project.slug}-title`}>
+<article
+  class:list={['spot', { 'spot--flip': flip }]}
+  data-stack={d.stack}
+  aria-labelledby={`${project.id}-spot-title`}
+>
   <div class="spot__top">
-    <figure class="spot__media">
-      <img
-        src={project.image.src}
-        alt={project.image.alt}
-        width="1280"
-        height="720"
-        loading="lazy"
-        decoding="async"
-      />
-      <span class="spot__frame" aria-hidden="true"></span>
-    </figure>
+    {
+      d.cover && (
+        <figure class:list={['spot__media', { 'spot__media--dev': isDevCapture }]}>
+          <Media src={srcOf(d.cover)} alt={d.cover.alt} sizes="(min-width: 56em) 60vw, 100vw" />
+          <span class="spot__frame" aria-hidden="true" />
+          {isDevCapture && <figcaption class="spot__devtag hud">Development capture</figcaption>}
+        </figure>
+      )
+    }
 
     <div class="spot__info">
-      <p class="hud hud--amber">{project.label}</p>
-      <h3 id={`${project.slug}-title`}>{project.title}</h3>
-      <p class="spot__summary">{project.summary}</p>
-      <ul class="spot__features" role="list">
-        {project.features.map((f) => <li>{f}</li>)}
-      </ul>
+      <p class="hud hud--amber">{label}</p>
+      <h3 id={`${project.id}-spot-title`}>
+        {d.title}
+        {d.workingTitle && <span class="spot__wt hud">Working title</span>}
+      </h3>
+      {
+        d.status && (
+          <p class="spot__status hud hud--cyan">
+            <span class="spot__dot" aria-hidden="true" />
+            {STATUS_LABEL[d.status]}
+          </p>
+        )
+      }
+      <p class="spot__summary">{d.summary}</p>
+      {
+        features.length > 0 && (
+          <ul class="spot__features" role="list">
+            {features.map((f) => (
+              <li>{f}</li>
+            ))}
+          </ul>
+        )
+      }
       <ul class="chips" role="list">
-        {project.tags.map((t) => <li>{t}</li>)}
+        {d.tags.map((t) => <li>{t}</li>)}
       </ul>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={projectUrl(project)}>
+          Read the case study<span class="visually-hidden">: {d.title}</span>
+        </a>
+      </div>
     </div>
   </div>
 
-  <div class="spot__gallery">
-    {
-      project.gallery.map((g, i) => (
-        <figure>
-          <img src={g.src} alt={g.alt} width="1280" height="720" loading="lazy" decoding="async" />
-          <figcaption>
-            <span class="hud" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            {g.caption}
-          </figcaption>
-        </figure>
-      ))
-    }
-  </div>
+  {
+    showGallery && d.gallery.length > 0 && (
+      <div class="spot__gallery">
+        {d.gallery.slice(0, 3).map((g, i) => (
+          <figure>
+            <Media src={srcOf(g)} alt={g.alt} sizes="(min-width: 56em) 33vw, 100vw" />
+            {g.caption && (
+              <figcaption>
+                <span class="hud" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {g.caption}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    )
+  }
 </article>
 
 <style>
   .spot {
     border: 1px solid var(--c-line);
     background: linear-gradient(180deg, var(--c-char-1), var(--c-ink));
-    margin-bottom: var(--s-8);
+  }
+
+  .spot + :global(.spot) {
+    margin-top: var(--s-7);
   }
 
   .spot__top {
@@ -64,12 +106,22 @@ const { project } = Astro.props;
     grid-template-columns: 1.35fr 1fr;
   }
 
+  .spot--flip .spot__top {
+    grid-template-columns: 1fr 1.35fr;
+  }
+
+  .spot--flip .spot__media {
+    order: 2;
+  }
+
   .spot__media {
     position: relative;
     min-height: 22rem;
+    overflow: hidden;
+    background: var(--c-ink);
   }
 
-  .spot__media img {
+  .spot__media :global(img) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -77,10 +129,35 @@ const { project } = Astro.props;
     object-fit: cover;
   }
 
+  /* Dev captures (grey-box, bright greens) are graded down to sit in the dark palette. */
+  .spot__media--dev :global(img) {
+    filter: grayscale(0.7) contrast(1.08) brightness(0.8);
+  }
+
+  .spot__media--dev::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgb(232 145 58 / 0.14), transparent 60%);
+    mix-blend-mode: color;
+    pointer-events: none;
+  }
+
+  .spot__devtag {
+    position: absolute;
+    left: var(--s-4);
+    bottom: var(--s-4);
+    z-index: 1;
+    padding: 0.2rem 0.5rem;
+    background: rgb(7 8 10 / 0.8);
+    font-size: 0.625rem;
+  }
+
   /* Corner brackets: HUD framing */
   .spot__frame {
     position: absolute;
     inset: var(--s-4);
+    z-index: 1;
     pointer-events: none;
     background:
       linear-gradient(var(--c-cyan), var(--c-cyan)) top left / 1.25rem 1px,
@@ -100,6 +177,27 @@ const { project } = Astro.props;
 
   .spot__info h3 {
     font-size: var(--t-2xl);
+  }
+
+  .spot__wt {
+    display: block;
+    margin-top: var(--s-2);
+    font-size: 0.625rem;
+    color: var(--c-smoke);
+  }
+
+  .spot__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .spot__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--c-cyan);
+    box-shadow: 0 0 0.6rem var(--c-cyan);
   }
 
   .spot__summary {
@@ -142,14 +240,14 @@ const { project } = Astro.props;
     background: var(--c-ink);
   }
 
-  .spot__gallery img {
+  .spot__gallery :global(img) {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     transition: transform var(--d-slow) var(--ease-out);
   }
 
-  .spot__gallery figure:hover img {
+  .spot__gallery figure:hover :global(img) {
     transform: scale(1.04);
   }
 
@@ -165,8 +263,13 @@ const { project } = Astro.props;
   }
 
   @media (max-width: 56em) {
-    .spot__top {
+    .spot__top,
+    .spot--flip .spot__top {
       grid-template-columns: 1fr;
+    }
+
+    .spot--flip .spot__media {
+      order: 0;
     }
 
     .spot__media {
