@@ -1,0 +1,203 @@
+---
+/**
+ * Spell cursor: an icy blue-white tip with a cyan aura and a short spark trail.
+ * Desktop pointers only (hover + fine pointer). The native cursor is hidden only
+ * after the script has started and a real mouse has moved, so if JS fails,
+ * touch, pen or forced-colors users keep the normal cursor.
+ * Reduced motion: tip and aura only, no trail.
+ */
+---
+
+<canvas class="spell-cursor" aria-hidden="true" data-spell-cursor></canvas>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-spell-cursor]');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const forced = matchMedia('(forced-colors: active)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (canvas && fine.matches && !forced.matches) {
+    const ctx = canvas.getContext('2d')!;
+    const root = document.documentElement;
+    const INTERACTIVE = 'a, button, [role="button"], summary, label, select';
+    const NATIVE = 'input, textarea, [contenteditable="true"]'; // keep the text caret
+    const MAX = 36; // particle cap
+    const LIFE = 420; // ms a spark lives
+
+    type Spark = { x: number; y: number; vx: number; vy: number; born: number; r: number };
+    const sparks: Spark[] = [];
+    let x = -100;
+    let y = -100;
+    let lx = x;
+    let ly = y;
+    let visible = false;
+    let glow = 0;
+    let glowTarget = 0;
+    let raf = 0;
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth;
+      h = innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      wake();
+    };
+
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+
+    const setActive = (on: boolean) => {
+      visible = on;
+      root.classList.toggle('has-spell-cursor', on);
+      wake();
+    };
+
+    const spawn = (dist: number, now: number) => {
+      if (reduce.matches) return;
+      const n = Math.min(3, Math.floor(dist / 9));
+      for (let i = 0; i < n && sparks.length < MAX; i++) {
+        const t = (i + 1) / (n + 1);
+        sparks.push({
+          x: lx + (x - lx) * t,
+          y: ly + (y - ly) * t,
+          vx: (Math.random() - 0.5) * 0.06,
+          vy: (Math.random() - 0.5) * 0.06 - 0.015,
+          born: now,
+          r: 0.6 + Math.random() * 1.1,
+        });
+      }
+    };
+
+    function frame(now: number) {
+      raf = 0;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      // Reduced motion: no easing on the hover glow either.
+      glow = reduce.matches ? glowTarget : glow + (glowTarget - glow) * 0.18;
+
+      // Trail: fades and drifts, then is removed.
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        const age = (now - s.born) / LIFE;
+        if (age >= 1) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        s.x += s.vx * 16;
+        s.y += s.vy * 16;
+        ctx.globalAlpha = (1 - age) * (1 - age) * 0.9;
+        ctx.fillStyle = age < 0.3 ? '#f2fdff' : '#7fe6f2';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * (1 - age * 0.5), 0, 7);
+        ctx.fill();
+      }
+
+      if (visible) {
+        // Aura, then a hot core. The glow brightens and widens over interactive elements.
+        const aura = 16 + glow * 8;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, aura);
+        g.addColorStop(0, `rgba(190, 245, 255, ${0.55 + glow * 0.3})`);
+        g.addColorStop(0.35, `rgba(95, 212, 224, ${0.22 + glow * 0.18})`);
+        g.addColorStop(1, 'rgba(95, 212, 224, 0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, aura, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2 + glow * 0.8, 0, 7);
+        ctx.fill();
+      }
+
+      // The loop runs only while something is moving or fading.
+      if (sparks.length || Math.abs(glowTarget - glow) > 0.01) wake();
+    }
+
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') {
+          // Touch or pen: hand back the native cursor.
+          if (visible) setActive(false);
+          return;
+        }
+        const t = e.target as Element | null;
+        if (t?.closest?.(NATIVE)) {
+          if (visible) setActive(false);
+          return;
+        }
+        if (!visible) {
+          lx = x = e.clientX;
+          ly = y = e.clientY;
+          setActive(true);
+        }
+        lx = x;
+        ly = y;
+        x = e.clientX;
+        y = e.clientY;
+        spawn(Math.hypot(x - lx, y - ly), performance.now());
+        wake();
+      },
+      { passive: true },
+    );
+
+    addEventListener(
+      'pointerover',
+      (e) => {
+        const t = e.target as Element | null;
+        glowTarget = t?.closest?.(INTERACTIVE) ? 1 : 0;
+        wake();
+      },
+      { passive: true },
+    );
+
+    document.documentElement.addEventListener('pointerleave', () => setActive(false));
+    addEventListener('blur', () => setActive(false));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) setActive(false);
+    });
+    addEventListener('resize', resize, { passive: true });
+    reduce.addEventListener('change', () => {
+      sparks.length = 0;
+      wake();
+    });
+    fine.addEventListener('change', () => {
+      if (!fine.matches) setActive(false);
+    });
+    resize();
+  }
+</script>
+
+<style>
+  .spell-cursor {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Native cursor is hidden only while the custom one is active. */
+  :global(html.has-spell-cursor),
+  :global(html.has-spell-cursor *) {
+    cursor: none;
+  }
+
+  :global(html.has-spell-cursor :is(input, textarea, [contenteditable='true'])) {
+    cursor: auto;
+  }
+
+  @media (forced-colors: active) {
+    .spell-cursor {
+      display: none;
+    }
+  }
+</style>

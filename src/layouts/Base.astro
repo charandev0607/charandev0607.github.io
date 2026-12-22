@@ -5,6 +5,7 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
 
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import SpellCursor from '../components/SpellCursor.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -69,5 +70,6 @@ const ogImage = new URL(image, Astro.site);
       <slot />
     </main>
     <Footer />
+    <SpellCursor />
   </body>
 </html>
