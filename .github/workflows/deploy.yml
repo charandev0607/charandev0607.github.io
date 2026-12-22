@@ -1,0 +1,79 @@
+# Builds the Astro site from `main` and publishes dist/ to GitHub Pages.
+# Requires Settings → Pages → Source: "GitHub Actions".
+# The build-only check for other branches stays in ci.yml.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nothing by default; each job is granted only what it needs.
+permissions: {}
+
+# One deployment at a time. A queued run waits rather than cancelling one in
+# progress, so a half-finished deployment is never interrupted.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Manual runs started from any other branch stop here.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      # Stop the deployment if any legacy URL is missing or differs from v1-legacy.
+      - name: Verify legacy files match v1-legacy
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/tags/v1-legacy:refs/tags/v1-legacy
+          test -f dist/index.html || { echo "::error::dist/index.html missing"; exit 1; }
+          count=0
+          while IFS= read -r f; do
+            if [ ! -f "dist/$f" ]; then
+              echo "::error::Missing in dist: $f"; exit 1
+            fi
+            if ! git cat-file blob "v1-legacy:$f" | cmp -s - "dist/$f"; then
+              echo "::error::Differs from v1-legacy: $f"; exit 1
+            fi
+            count=$((count + 1))
+          done < <(git ls-tree -r --name-only v1-legacy -- RESUME.pdf images/)
+          [ "$count" -gt 0 ] || { echo "::error::No legacy files found in v1-legacy"; exit 1; }
+          echo "Legacy files OK: $count"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write # create the Pages deployment
+      id-token: write # OIDC token proving where the deployment came from
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
